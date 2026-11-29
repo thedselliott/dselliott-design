@@ -1,0 +1,47 @@
+---
+// Library: Group Card (group pages). Rule, eyebrow + H2 title, a horizontal image slider, summary, button.
+// Title, images and button all go to the same page. The slider scrolls sideways with a trackpad,
+// touch or the arrow keys once focused, and fades out at the screen edges.
+import Eyebrow from './Eyebrow.astro';
+import Rule from './Rule.astro';
+import Button from './Button.astro';
+interface Props { eyebrow: string; title: string; summary: string; href: string; action: string; id?: string }
+const { eyebrow, title, summary, href, action, id } = Astro.props;
+---
+<article class="group-card" aria-labelledby={id}>
+  <Rule emphasis="subtle" />
+  <hgroup class="group-card__head">
+    <Eyebrow text={eyebrow} />
+    <h2 class="t-heading-h2" id={id}><a href={href}>{title}</a></h2>
+  </hgroup>
+  <section class="group-card__slider" tabindex="0" aria-label={`${title}: images`}>
+    <ul><slot /></ul>
+  </section>
+  <p class="group-card__summary t-body-lg">{summary}</p>
+  <Button href={href} label={action} variant="secondary" aria-label={`${action}: ${title}`} />
+</article>
+
+<style>
+  .group-card { display: grid; gap: 20px; justify-items: start; }
+  .group-card > :global(.rule) { justify-self: stretch; }
+  .group-card__head { display: grid; gap: 0; margin: 0; }
+  .group-card__head h2 { margin: -4px 0 0; }
+  .group-card__head a { color: var(--color-text-primary); text-decoration: none; }
+  .group-card__head a:hover { color: var(--color-text-accent); }
+  /* Full-bleed slider: breaks out of the content column to the screen edges, with fades in the margins. */
+  .group-card__slider {
+    justify-self: stretch;
+    margin-inline: calc(-1 * var(--layout-page-margin));
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--layout-edge-fade), #000 calc(100% - var(--layout-edge-fade)), transparent);
+    mask-image: linear-gradient(to right, transparent, #000 var(--layout-edge-fade), #000 calc(100% - var(--layout-edge-fade)), transparent);
+  }
+  .group-card__slider::-webkit-scrollbar { display: none; }
+  .group-card__slider:focus-visible { outline-offset: -3px; }
+  .group-card__slider ul { display: flex; gap: var(--spacing-6); inline-size: max-content; margin: 0; padding: 0 var(--layout-page-margin); list-style: none; }
+  .group-card__slider :global(li) { flex: none; inline-size: var(--layout-slider-image); scroll-snap-align: start; scroll-margin-inline-start: var(--layout-page-margin); }
+  .group-card__slider :global(img) { display: block; inline-size: 100%; block-size: auto; aspect-ratio: 461 / 288.5; object-fit: contain; }
+  .group-card__summary { max-inline-size: var(--layout-measure); margin: 0; color: var(--color-text-secondary); }
+</style>

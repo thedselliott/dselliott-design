@@ -1,0 +1,35 @@
+---
+// Library: Site Footer. Subtle rule; email and LinkedIn (44px targets); copyright.
+// The email link is written as character entities, which browsers read normally but simple scrapers miss.
+import Rule from './Rule.astro';
+const user = 'thedselliott';
+const domain = 'gmail.com';
+const linkedin = 'https://www.linkedin.com/in/dselliott';
+const year = 2026;
+const enc = (t: string) => [...t].map((c) => `&#${c.charCodeAt(0)};`).join('');
+const emailIcon = '<svg width="24" height="18" viewBox="0 0 24 18" fill="none" aria-hidden="true" focusable="false"><rect x="1" y="1" width="22" height="16" rx="2" stroke="currentColor" stroke-width="2"/><path d="M1 1.5L12 9L23 1.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const emailLink = `<a class="site-footer__icon" href="${enc(`mailto:${user}@${domain}`)}" aria-label="Email Don">${emailIcon}</a>`;
+---
+<footer class="site-footer">
+  <Rule emphasis="subtle" />
+  <div class="site-footer__row">
+    <ul class="site-footer__social">
+      <li set:html={emailLink} />
+      <li><a class="site-footer__icon" href={linkedin} rel="me noopener" aria-label="Don on LinkedIn">
+        <svg width="17" height="17" viewBox="0 0 17 17" fill="currentColor" aria-hidden="true" focusable="false">
+          <path d="M0.329032 6.58065H3.61935V17H0.329032V6.58065ZM1.97419 0C3.18065 0 3.94839 0.767742 3.94839 1.86452C3.94839 2.96129 3.18065 3.72903 1.97419 3.72903C0.767742 3.72903 0 2.96129 0 1.86452C0 0.767742 0.767742 0 1.97419 0ZM6.36129 6.58065H9.54194V8.00645C10.2 6.90968 11.4065 6.25161 12.8323 6.25161C15.4645 6.25161 16.7806 7.89677 16.7806 10.8581V17H13.4903V11.5161C13.4903 10.0903 12.9419 9.32258 11.8452 9.32258C10.6387 9.32258 9.65161 10.2 9.65161 11.8452V17H6.36129V6.58065Z" />
+        </svg></a></li>
+    </ul>
+    <p class="site-footer__copy t-body-sm">© {year} Don S. Elliott</p>
+  </div>
+</footer>
+
+
+<style>
+  .site-footer { display: grid; gap: var(--spacing-4); padding: 40px var(--layout-page-margin) 156px; }
+  .site-footer__row { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-4); }
+  .site-footer__social { display: flex; gap: var(--spacing-3); margin: 0; padding: 0; list-style: none; }
+  .site-footer__social :global(.site-footer__icon) { display: grid; place-items: center; inline-size: 44px; block-size: 44px; color: var(--color-decorative-ink); transition: color var(--duration-base) var(--easing-standard); }
+  .site-footer__social :global(.site-footer__icon:hover) { color: var(--color-decorative-coral); }
+  .site-footer__copy { margin: 0; color: var(--color-text-muted); }
+</style>
