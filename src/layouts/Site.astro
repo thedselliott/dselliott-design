@@ -1,6 +1,8 @@
 ---
 // Every page: Base (head, theme and motion before paint, skip link) plus the site chrome from the Figma frames.
 // - Logo fixed at the top center (links home), with a page-colored fade under it at the top and bottom
+// - The Site Notice (fixed at the top on desktop, at the top of the page on mobile) until dismissed
+// - Film texture behind everything
 // - Printer's crop marks in the four corners of the window (desktop)
 // - Bottom button group: Display settings and Menu, centered; Back to Top joins them once you scroll past
 //   the first screen, and the pair slides 30px left to make room
@@ -12,20 +14,28 @@ import IconButton from '../components/IconButton.astro';
 import MenuOverlay from '../components/MenuOverlay.astro';
 import DisplaySettings from '../components/DisplaySettings.astro';
 import SiteFooter from '../components/SiteFooter.astro';
+import SiteNotice from '../components/SiteNotice.astro';
+import FilmTexture from '../components/FilmTexture.astro';
 import { menuFor } from '../data/site';
 interface Props { title: string; description: string; noindex?: boolean; home?: boolean }
 const { title, description, noindex, home = false } = Astro.props;
 const path = Astro.url.pathname;
+// Email link written as character entities, like the footer's, so simple scrapers miss the address.
+const enc = (t: string) => [...t].map((c) => `&#${c.charCodeAt(0)};`).join('');
+const noticeLink = `<a href="${enc('mailto:thedselliott@gmail.com')}">let me know</a>`;
 ---
 <Base title={title} description={description} noindex={noindex}>
   <!-- Comes first in the code so keyboard users reach it early (build plan tab order: skip link, logo,
        site notice, Display settings and Menu, then the page), though it sits at the edges of the screen. -->
+  <FilmTexture slot="before-main" />
   <header class:list={['site-chrome', home && 'site-chrome--home']} slot="before-main">
     <span class="site__top-sentinel" aria-hidden="true" data-top-sentinel></span>
     <div class="site__fade site__fade--top" aria-hidden="true"></div>
     <div class="site__fade site__fade--bottom" aria-hidden="true"></div>
     <a class="site__logo" href="/" aria-label="Don S. Elliott, home" aria-current={path === '/' ? 'page' : undefined}><Logo /></a>
-    <slot name="notice" />
+    <div class="site__notice">
+      <SiteNotice>I'm in the process of building out case studies and adding in work. If you're not seeing examples of what you're specifically interested in, <Fragment set:html={noticeLink} /> and I can curate something for you if I've got it!</SiteNotice>
+    </div>
     <span class="site__crop site__crop--tl" aria-hidden="true"></span>
     <span class="site__crop site__crop--tr" aria-hidden="true"></span>
     <span class="site__crop site__crop--bl" aria-hidden="true"></span>
@@ -65,15 +75,35 @@ const path = Astro.url.pathname;
   .site__top-sentinel { position: absolute; inset: 0 0 auto; block-size: 100svh; pointer-events: none; }
 
   /* Fades: the page color, solid at the edge, melting into the content (gradients from the Figma masks). */
-  .site__fade { position: fixed; inset-inline: 0; z-index: 10; pointer-events: none; }
-  .site__fade--top { inset-block-start: 0; block-size: var(--layout-top-fade); background: linear-gradient(to bottom, var(--color-bg-page) 85%, transparent); }
+  /* Fades: page color with the film grain in it, fading from fully covered at the screen edge to nothing at
+     the inner edge over their full height. The curve eases out at both ends so there's no visible line
+     where the fade starts or stops, and the grain matches the film behind it so the two read as one. */
+  .site__fade { position: fixed; inset-inline: 0; z-index: 10; pointer-events: none; background: var(--color-bg-page); overflow: hidden;
+    --fade: #000 0%, rgb(0 0 0 / 0.95) 15%, rgb(0 0 0 / 0.82) 30%, rgb(0 0 0 / 0.62) 45%, rgb(0 0 0 / 0.4) 60%, rgb(0 0 0 / 0.2) 75%, rgb(0 0 0 / 0.06) 90%, transparent 100%; }
+  .site__fade::after { content: ''; position: absolute; inset: 0; background: url('/images/film/grain.png') repeat fixed; animation: film-grain 2s step-end infinite; }
+  :global(:root[data-motion='paused']) .site__fade::after { animation: none; }
+  .site__fade--top { inset-block-start: 0; block-size: var(--layout-top-fade); -webkit-mask: linear-gradient(to bottom, var(--fade)); mask: linear-gradient(to bottom, var(--fade)); }
   .site-chrome--home .site__fade--top { block-size: 100px; }
-  .site__fade--bottom { inset-block-end: 0; block-size: 140px; background: linear-gradient(to top, var(--color-bg-page) 50%, transparent); }
+  .site__fade--bottom { inset-block-end: 0; block-size: 140px; -webkit-mask: linear-gradient(to top, var(--fade)); mask: linear-gradient(to top, var(--fade)); }
   @media (min-width: 1024px) { .site-chrome--home .site__fade--top { block-size: var(--layout-top-fade); } }
 
   .site__logo { position: fixed; z-index: 20; inset-block-start: 36px; inset-inline-start: 50%; translate: -50% 0; line-height: 0; view-transition-name: site-logo; }
   .site__logo :global(svg) { inline-size: 56px; block-size: 56px; }
   @media (min-width: 1024px) { .site__logo { inset-block-start: 24px; } }
+
+  /* Space above the page content for the fixed logo (Figma "Top bar": 104 mobile, 88 desktop). Pages can
+     change it with --page-top / --page-top-desktop. */
+  :global(main) { padding-block-start: var(--page-top, 104px); }
+  @media (min-width: 1024px) { :global(main) { padding-block-start: var(--page-top-desktop, 88px); } }
+
+  /* Site Notice: in the page flow on mobile, under the logo (and then it supplies the top space);
+     fixed across the top on desktop, over the logo. */
+  .site__notice { padding: 115px var(--layout-page-margin) 32px; }
+  @media (max-width: 1023.98px) { :global(body:has(.site-notice:not([hidden])) main) { padding-block-start: 0; } }
+  .site__notice:has(:global(.site-notice[hidden])) { display: none; }
+  @media (min-width: 1024px) {
+    .site__notice { position: fixed; z-index: 30; inset: 24px var(--layout-page-margin) auto; padding: 0; max-inline-size: 1200px; margin-inline: auto; }
+  }
 
   /* Corner crop marks (desktop): 12px ticks, 4px clear of a corner point 28px in from each edge. */
   .site__crop { display: none; position: fixed; z-index: 20; inline-size: 0; block-size: 0; pointer-events: none; }

@@ -1,0 +1,33 @@
+---
+// Film texture behind every page (Figma "Film texture"): fine grain plus faint scratches and dust in ink.
+// The grain jumps up to 2px six times a second; scratch and dust layers blink on and off at their own
+// rhythms, like old film. Pause animations holds it all still (the texture stays). Decorative only.
+---
+<div class="film" aria-hidden="true">
+  <span class="film__grain"></span>
+  <span class="film__layer film__layer--scratches-a"></span>
+  <span class="film__layer film__layer--scratches-b"></span>
+  <span class="film__layer film__layer--dust-a"></span>
+  <span class="film__layer film__layer--dust-b"></span>
+  <span class="film__layer film__layer--dust-c"></span>
+</div>
+
+<style>
+  .film { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+  /* Monotone noise, gray at up to 10% (Figma: noise effect on the page color). */
+  /* Anchored to the window (background-attachment: fixed) so the grain in the top and bottom fades lines up
+     with it exactly; both step through the same film-grain offsets (global.css). */
+  .film__grain { position: absolute; inset: 0; background: url('/images/film/grain.png') repeat fixed; animation: film-grain 2s step-end infinite; }
+  /* Scratches and dust: 1440px tiles exported from the Figma layers, colored with the ink token. */
+  .film__layer { position: absolute; inset: 0; background: var(--color-decorative-ink); -webkit-mask: var(--m) 0 0 / 1440px 1440px repeat; mask: var(--m) 0 0 / 1440px 1440px repeat; animation: film-flicker var(--d) step-end infinite; }
+  .film__layer--scratches-a { --m: url('/images/film/scratches-a.webp'); --d: 4.3s; }
+  .film__layer--scratches-b { --m: url('/images/film/scratches-b.webp'); --d: 3.7s; animation-delay: -1.1s; }
+  .film__layer--dust-a { --m: url('/images/film/dust-a.webp'); --d: 2.9s; animation-delay: -0.4s; }
+  .film__layer--dust-b { --m: url('/images/film/dust-b.webp'); --d: 3.3s; animation-delay: -2.2s; }
+  .film__layer--dust-c { --m: url('/images/film/dust-c.webp'); --d: 3.1s; animation-delay: -1.7s; }
+  @keyframes film-flicker {
+    0% { opacity: 1; } 9% { opacity: 0; } 17% { opacity: 1; } 31% { opacity: 1; } 38% { opacity: 0; } 46% { opacity: 1; }
+    58% { opacity: 0; } 63% { opacity: 1; } 77% { opacity: 0; } 84% { opacity: 1; } 93% { opacity: 0; }
+  }
+  :global(:root[data-motion='paused']) .film * { animation: none; }
+</style>

@@ -1,5 +1,24 @@
 ---
 import Site from '../layouts/Site.astro';
+import HomeHero from '../components/home/HomeHero.astro';
+import HomeSection from '../components/home/HomeSection.astro';
+import SectionIndicator from '../components/SectionIndicator.astro';
+import acd from '../assets/home/art-creative-direction.webp';
+import acdDark from '../assets/home/art-creative-direction-dark.webp';
+import brand from '../assets/home/brand-design.webp';
+import brandDark from '../assets/home/brand-design-dark.webp';
+import uxui from '../assets/home/ux-ui.webp';
+import uxuiDark from '../assets/home/ux-ui-dark.webp';
+import web from '../assets/home/web-design.webp';
+import webDark from '../assets/home/web-design-dark.webp';
+
+const sections = [
+  { id: 'art-creative-director', label: 'Art/Creative Director' },
+  { id: 'brand-designer', label: 'Brand Designer' },
+  { id: 'ux-ui-designer', label: 'UX/UI Designer' },
+  { id: 'web-designer', label: 'Web Designer' },
+];
+const roles = sections.map((s) => ({ label: s.label, href: `#${s.id}` })) as [any, any, any, any];
 ---
 
 <Site
@@ -7,14 +26,45 @@ import Site from '../layouts/Site.astro';
   title="Don S. Elliott | Art Director, Brand, UX/UI and Web Designer"
   description="Portfolio of Don S. Elliott: brand identities, websites, design systems and creative direction."
 >
-  <div class="placeholder">
-    <h1>The Portfolio of Don S. Elliott</h1>
-    <p>Coming soon.</p>
-    <!-- Temporary: enough height to scroll so Back to Top and the fades can be checked. Phase 5 replaces this page. -->
-    <div style="block-size: 200vh"></div>
-  </div>
+  <HomeHero roles={roles} />
+
+  <HomeSection id="art-creative-director" title="Art/Creative Director" imageSide="right"
+    tagline="10+ years of setting the creative bar, and holding every project to it."
+    skills={['Creative direction & final sign-off', 'Quality standards a team can hit', 'Process & project leadership', 'Client & stakeholder presentation', 'Mentoring designers']}
+    action={{ label: 'See art & creative direction work', href: '/art-creative-direction/' }}
+    image={{ src: acd, darkSrc: acdDark, alt: 'A person holds up a framed forest photo with “Idaho” across it, an art direction concept for idaho.gov.' }}>
+    As Art Director at Tribute Media, I gave final creative sign-off on every piece of work that left the agency. After a larger agency acquired Tribute Media, I stepped up to Creative Director of web and helped turn a struggling department around, from 18% profitability to over 50%. More recently, I set the creative direction for the new idaho.gov.
+  </HomeSection>
+
+  <HomeSection id="brand-designer" title="Brand Designer" imageSide="left"
+    tagline="Brands that hold together well beyond the logo."
+    skills={['Logo & identity design', 'Brand guidelines & standards', 'Type & color systems', 'Refreshes that keep brand equity', 'Accessible color & type, built in']}
+    action={{ label: 'See brand design work', href: '/brand-design/' }}
+    image={{ src: brand, darkSrc: brandDark, alt: 'The Page One Power mark: a chain link that forms the letter P, shown with its construction lines.' }}>
+    I’ve spent my career in web marketing agencies designing identities as systems: marks, palettes, type and the guidelines that let a team use them confidently. Across hundreds of client engagements, I’ve built and stewarded brands in print, on the web and everywhere in between.
+  </HomeSection>
+
+  <HomeSection id="ux-ui-designer" title="UX/UI Designer" imageSide="right"
+    tagline="Interfaces grounded in research and accessibility."
+    skills={['Research & stakeholder facilitation', 'Information architecture', 'Design systems & tokens', 'Accessibility (WCAG 2.1 AA)', 'Mobile-first navigation & prototyping']}
+    action={{ label: 'See UX/UI work', href: '/ux-ui-design/' }}
+    image={{ src: uxui, darkSrc: uxuiDark, alt: 'The Tribute Media mobile menu beside a thumb-reach heat map marking easy, stretching and hard-to-reach zones.' }}>
+    As Lead UX/UI Designer on idaho.gov, I built the site’s first design system and later extended it to two more state sites. At Tribute Media, I rebuilt our own site mobile-first, starting by mapping where thumbs can actually reach on a phone. Accessibility (WCAG 2.1 AA) is part of the brief from day one.
+  </HomeSection>
+
+  <HomeSection id="web-designer" title="Web Designer" imageSide="left"
+    tagline="400+ website builds spanning 25 years."
+    skills={['Responsive web design', 'Component-based templates', 'Design-to-development handoff', 'Front-end fluency (Drupal, HubSpot CMS, WordPress)', 'Growth-Driven Design']}
+    action={{ label: 'See web design work', href: '/web-design/' }}
+    image={{ src: web, darkSrc: webDark, alt: 'The Tribute Media website on a laptop and phone, headlined “If it’s web, that’s us.”' }}>
+    I’ve designed websites for clients in nearly every industry, many of them on Narwhal, the component system I led the design of at Tribute Media. I design with the build in mind, with hands-on front-end experience in Drupal, HubSpot CMS and WordPress, so the site that gets approved is the site that ships.
+  </HomeSection>
+
+  <div class="home-indicator"><SectionIndicator sections={sections} label="Home sections" /></div>
 </Site>
 
 <style>
-  .placeholder { padding: 160px var(--layout-page-margin) 0; }
+  /* Fixed bottom right: 40px in on desktop; on mobile 11px from the edge, 68px up (clear of the buttons). */
+  .home-indicator { position: fixed; z-index: 20; inset-inline-end: 11px; inset-block-end: 68px; }
+  @media (min-width: 1024px) { .home-indicator { inset-inline-end: 40px; inset-block-end: 40px; } }
 </style>

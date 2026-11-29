@@ -1,0 +1,55 @@
+---
+// One role section on Home (Figma "Section n · Role"): the role as an h2 with its handwritten tagline
+// (an hgroup), a Subtle rule, the summary, the skills list and a button to that area's work, beside a
+// crop-mark image. Image right or left; on mobile the image comes first.
+import type { ImageMetadata } from 'astro';
+import Rule from '../Rule.astro';
+import Button from '../Button.astro';
+import CropMarkImage from '../CropMarkImage.astro';
+interface Props {
+  id: string; title: string; tagline: string; skills: string[]; action: { label: string; href: string };
+  image: { src: ImageMetadata; darkSrc?: ImageMetadata; alt: string }; imageSide: 'left' | 'right';
+}
+const { id, title, tagline, skills, action, image, imageSide } = Astro.props;
+---
+<section class:list={['home-section', `home-section--image-${imageSide}`]} id={id} aria-labelledby={`${id}-title`}>
+  <div class="home-section__image">
+    <CropMarkImage src={image.src} darkSrc={image.darkSrc} alt={image.alt} sizes="(min-width: 1024px) 560px, calc(100vw - 68px)" />
+  </div>
+  <div class="home-section__text">
+    <div class="home-section__head">
+      <hgroup>
+        <h2 class="t-display-lg" id={`${id}-title`}>{title}</h2>
+      </hgroup>
+      <Rule emphasis="subtle" />
+    </div>
+    <div class="home-section__summary">
+      <p class="home-section__tagline t-label-handwritten">{tagline}</p>
+      <p class="home-section__body t-body-md"><slot /></p>
+    </div>
+    <ul class="home-section__skills">
+      {skills.map((s) => <li class="t-body-lg-strong">{s}</li>)}
+    </ul>
+    <Button href={action.href} label={action.label} variant="secondary" />
+  </div>
+</section>
+
+<style>
+  .home-section { display: grid; gap: 28px; padding: 72px var(--layout-page-margin) 24px; scroll-margin-block-start: 0; }
+  .home-section__text { display: grid; gap: 22px; justify-items: start; align-content: start; }
+  .home-section__head { display: grid; gap: 12px; padding-block-end: 6px; justify-self: stretch; }
+  .home-section__head hgroup, .home-section__head h2 { margin: 0; }
+  .home-section__summary { display: grid; gap: 12px; }
+  .home-section__summary p { margin: 0; }
+  .home-section__tagline { color: var(--color-text-accent-strong); }
+  .home-section__body { color: var(--color-text-secondary); }
+  .home-section__skills { margin: 0; padding: 0 0 6px; list-style: none; }
+  .home-section__skills li { display: flex; gap: 12px; padding-block: 3px; color: var(--color-text-primary); }
+  .home-section__skills li::before { content: '•'; color: var(--color-decorative-ink); font-weight: 400; }
+
+  @media (min-width: 1024px) {
+    .home-section { grid-template-columns: 544fr 560fr; column-gap: 96px; padding: 160px var(--layout-page-margin) 40px; align-items: start; }
+    .home-section--image-right .home-section__image { order: 2; }
+    .home-section--image-left { grid-template-columns: 560fr 544fr; }
+  }
+</style>

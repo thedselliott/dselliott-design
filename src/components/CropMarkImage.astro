@@ -1,15 +1,19 @@
 ---
 // Library: Crop-mark Image (case studies). The image sits between printer's crop marks: 1px ink, 12px long,
 // 4px from each corner, with 16px above and below for the marks. Images multiply onto the page in Light;
-// in Dark they sit on a cream plate so artwork made for paper still reads.
+// in Dark they sit on a cream plate so artwork made for paper still reads. Art made in Light and Dark
+// versions passes both (src and darkSrc) and the page shows the one for the current theme.
 import type { ImageMetadata } from 'astro';
 import Photo from './Photo.astro';
-interface Props { src: ImageMetadata; alt: string; caption?: string; sizes?: string; loading?: 'lazy' | 'eager' }
-const { src, alt, caption, sizes = '(min-width: 1024px) 773px, calc(100vw - 68px)', loading } = Astro.props;
+interface Props { src: ImageMetadata; darkSrc?: ImageMetadata; alt: string; caption?: string; sizes?: string; loading?: 'lazy' | 'eager' }
+const { src, darkSrc, alt, caption, sizes = '(min-width: 1024px) 773px, calc(100vw - 68px)', loading } = Astro.props;
 ---
 <figure class="crop-image">
   <div class="crop-image__frame">
-    <div class="crop-image__plate"><Photo src={src} alt={alt} sizes={sizes} loading={loading} /></div>
+    <div class:list={['crop-image__plate', darkSrc && 'crop-image__plate--themed']}>
+      <Photo src={src} alt={alt} sizes={sizes} loading={loading} class={darkSrc ? 'only-light' : undefined} />
+      {darkSrc && <Photo src={darkSrc} alt={alt} sizes={sizes} loading={loading} class="only-dark" />}
+    </div>
     <span class="crop-marks" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
   </div>
   {caption && <figcaption class="crop-image__caption t-caption">{caption}</figcaption>}
@@ -19,6 +23,9 @@ const { src, alt, caption, sizes = '(min-width: 1024px) 773px, calc(100vw - 68px
   .crop-image { margin: 0; display: grid; gap: var(--spacing-2); }
   .crop-image__frame { position: relative; padding-block: 16px; }
   .crop-image__plate { background: var(--color-bg-image-plate); }
+  /* Art made for each theme already has the right background, so it isn't multiplied or plated. */
+  .crop-image__plate--themed { background: none; }
+  .crop-image__plate--themed :global(img) { mix-blend-mode: normal !important; }
   .crop-image__plate :global(img) { inline-size: 100%; block-size: auto; object-fit: contain; mix-blend-mode: multiply; }
   .crop-image__caption { color: var(--color-text-secondary); }
   /* Marks: each corner draws a horizontal (::before) and a vertical (::after) tick, set 4px off the image. */
