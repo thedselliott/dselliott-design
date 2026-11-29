@@ -1,0 +1,25 @@
+---
+// Library: Arrow Link. Text link with a trailing arrow; hover and focus turn it coral and slide the arrow 6px.
+// Tone "paper" is for the dark lightbox.
+interface Props { href: string; label: string; tone?: 'ink' | 'paper'; state?: 'hover' | 'focus'; [attr: string]: unknown }
+const { href, label, tone = 'ink', state, class: cls, ...rest } = Astro.props;
+---
+<a class:list={['arrow-link', `arrow-link--${tone}`, 't-body-lg-strong', cls]} href={href} data-state={state} {...rest}>
+  <span>{label}</span><span class="arrow-link__arrow" aria-hidden="true">→</span>
+</a>
+
+<style>
+  .arrow-link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-2);
+    color: var(--color-text-primary);
+    text-decoration: none;
+    transition: gap var(--duration-base) var(--easing-overshoot), color var(--duration-base) var(--easing-standard);
+  }
+  .arrow-link--paper { color: var(--color-text-on-lightbox); }
+  .arrow-link:hover, .arrow-link[data-state='hover'], .arrow-link:focus-visible, .arrow-link[data-state='focus'] { gap: 14px; color: var(--color-text-accent); }
+  .arrow-link--paper:hover, .arrow-link--paper[data-state='hover'], .arrow-link--paper:focus-visible, .arrow-link--paper[data-state='focus'] { color: var(--color-text-accent-on-dark); }
+  .arrow-link[data-state='focus'] { outline: var(--border-heavy) solid var(--color-text-primary); outline-offset: 3px; }
+  .arrow-link--paper:focus-visible, .arrow-link--paper[data-state='focus'] { outline-color: var(--color-text-on-lightbox); }
+</style>

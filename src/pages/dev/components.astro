@@ -1,0 +1,89 @@
+---
+// Component preview for reviewing against the Figma library. Not linked from the site and not indexed.
+import Base from '../../layouts/Base.astro';
+import Logo from '../../components/Logo.astro';
+import Button from '../../components/Button.astro';
+import IconButton from '../../components/IconButton.astro';
+import ArrowLink from '../../components/ArrowLink.astro';
+import Rule from '../../components/Rule.astro';
+import Eyebrow from '../../components/Eyebrow.astro';
+import Switch from '../../components/Switch.astro';
+import ThemeOption from '../../components/ThemeOption.astro';
+const states = [undefined, 'hover', 'pressed', 'focus'] as const;
+const stateName = (s?: string) => s ? s[0].toUpperCase() + s.slice(1) : 'Default';
+---
+<Base title="Components | dselliott.design" description="Component preview for design review." noindex>
+  <div class="preview">
+    <header class="preview__bar">
+      <h1 class="t-heading-h2">Components</h1>
+      <p class="t-body-sm">Batch 1. Compare with the Portfolio Design System library. States are forced for review; the real ones respond to hover, press and keyboard focus.</p>
+      <div class="preview__themes" role="group" aria-label="Preview theme">
+        <button type="button" data-set-theme="light">Light</button>
+        <button type="button" data-set-theme="dark">Dark</button>
+        <button type="button" data-set-theme="system">Match system</button>
+      </div>
+    </header>
+
+    <section><h2 class="t-heading-h4">Logo</h2>
+      <div class="row"><Logo size={96} label="Don S. Elliott" /><Logo size={56} /><Logo size={24} /></div></section>
+
+    <section><h2 class="t-heading-h4">Button</h2>
+      {(['primary', 'secondary'] as const).map((v) => (['pill', 'square'] as const).map((sh) => (
+        <div class="row">{states.map((st) => <div class="cell"><Button label="View work" variant={v} shape={sh} state={st} /><span class="t-caption">{v} · {sh} · {stateName(st)}</span></div>)}</div>
+      )))}
+    </section>
+
+    <section><h2 class="t-heading-h4">Menu Button and Back to Top</h2>
+      {(['menu', 'close', 'accessibility', 'arrow-up'] as const).map((ic) => (
+        <div class="row">{states.map((st) => <div class="cell"><IconButton icon={ic} label={`${ic} (preview)`} state={st} /><span class="t-caption">{ic} · {stateName(st)}</span></div>)}</div>
+      ))}
+    </section>
+
+    <section><h2 class="t-heading-h4">Arrow Link</h2>
+      <div class="row">{[undefined, 'hover', 'focus'].map((st) => <div class="cell"><ArrowLink href="#" label="Read the case study" state={st as any} /><span class="t-caption">Ink · {stateName(st)}</span></div>)}</div>
+      <div class="row on-dark">{[undefined, 'hover', 'focus'].map((st) => <div class="cell"><ArrowLink href="#" label="Read the case study" tone="paper" state={st as any} /><span class="t-caption">Paper · {stateName(st)}</span></div>)}</div>
+    </section>
+
+    <section><h2 class="t-heading-h4">Rule</h2>
+      <div class="stack"><Rule /><Rule emphasis="subtle" /><Rule emphasis="faint" /></div></section>
+
+    <section><h2 class="t-heading-h4">Eyebrow</h2>
+      <div class="row"><Eyebrow text="Eyebrow text" /><Eyebrow text="Agency website system" /><Eyebrow text="Outcome" /></div></section>
+
+    <section><h2 class="t-heading-h4">Switch</h2>
+      <div class="row"><div class="cell"><Switch id="sw1" label="Off example" /><span class="t-caption">Off</span></div>
+        <div class="cell"><Switch id="sw2" label="On example" checked /><span class="t-caption">On</span></div>
+        <div class="cell"><Switch id="sw3" label="Focus example" state="focus" /><span class="t-caption">Focus</span></div></div></section>
+
+    <section><h2 class="t-heading-h4">Theme Option</h2>
+      <fieldset class="row"><legend class="visually-hidden">Theme (preview)</legend>
+        <ThemeOption name="preview-theme" value="light" label="Light" />
+        <ThemeOption name="preview-theme" value="dark" label="Dark" state="focus" />
+        <ThemeOption name="preview-theme" value="system" label="Match system" checked />
+      </fieldset></section>
+
+    <section><h2 class="t-heading-h4">Text styles</h2>
+      <div class="stack">
+        {['display-xl','display-lg','heading-h1','heading-h2','heading-h3','heading-h4','body-lg','body-lg-strong','body-md','body-md-strong','body-sm','label-ui','label-eyebrow','label-handwritten','caption'].map((c) => <p class={`t-${c}`}>{c}: The quick brown fox jumps over the lazy dog</p>)}
+      </div></section>
+  </div>
+</Base>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-set-theme]').forEach((b) =>
+    b.addEventListener('click', () => { document.documentElement.dataset.theme = b.dataset.setTheme; }));
+</script>
+
+<style>
+  .preview { max-inline-size: 1200px; margin-inline: auto; padding: var(--spacing-12) var(--layout-page-margin); display: grid; gap: var(--spacing-12); }
+  .preview__bar { display: grid; gap: var(--spacing-3); }
+  .preview__bar h1, .preview section h2 { margin: 0; }
+  .preview__themes { display: flex; gap: var(--spacing-2); }
+  section { display: grid; gap: var(--spacing-4); }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-8); margin: 0; padding: var(--spacing-4) 0; border: 0; }
+  .cell { display: grid; justify-items: start; gap: var(--spacing-2); }
+  .stack { display: grid; gap: var(--spacing-4); }
+  .stack p { margin: 0; }
+  .on-dark { background: var(--color-bg-lightbox); padding: var(--spacing-6); color: var(--color-text-on-lightbox); }
+  .on-dark .t-caption { color: var(--color-text-on-lightbox); }
+</style>

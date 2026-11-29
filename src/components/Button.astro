@@ -1,0 +1,40 @@
+---
+// Library: Button. Primary (ink fill) or Secondary (outline); Pill or Square.
+// Renders a link when given href, otherwise a button.
+interface Props { label: string; href?: string; variant?: 'primary' | 'secondary'; shape?: 'pill' | 'square'; state?: 'hover' | 'pressed' | 'focus'; [attr: string]: unknown }
+const { label, href, variant = 'primary', shape = 'pill', state, class: cls, ...rest } = Astro.props;
+const Tag = href ? 'a' : 'button';
+---
+<Tag class:list={['button', `button--${variant}`, `button--${shape}`, 't-label-ui', cls]} href={href} type={href ? undefined : 'button'} data-state={state} {...rest}>
+  <span class="button__label">{label}</span>
+</Tag>
+
+<style>
+  .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-2);
+    padding: var(--spacing-3) var(--spacing-6);
+    border: 0;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      box-shadow var(--duration-base) var(--easing-overshoot),
+      transform var(--duration-fast) var(--easing-overshoot);
+  }
+  .button--pill { border-radius: var(--radius-full); }
+  .button--square { border-radius: var(--radius-none); }
+  .button--primary { background: var(--color-bg-inverse); color: var(--color-text-inverse); }
+  .button--secondary {
+    background: var(--color-bg-page);
+    color: var(--color-text-primary);
+    border: var(--border-heavy) solid var(--color-text-primary);
+  }
+  .button__label { padding-block-end: 1px; border-block-end: 1px solid transparent; }
+  .button:hover, .button[data-state='hover'], .button:focus-visible, .button[data-state='focus'] { box-shadow: var(--shadow-offset-hover); }
+  .button:focus-visible .button__label, .button[data-state='focus'] .button__label { border-block-end-color: currentColor; }
+  .button:focus-visible, .button[data-state='focus'] { box-shadow: none; }
+  .button:active, .button[data-state='pressed'] { box-shadow: var(--shadow-offset-press); transform: scale(var(--scale-press)); }
+  .button[data-state='focus'] { outline: var(--border-heavy) solid var(--color-text-primary); outline-offset: 3px; }
+</style>

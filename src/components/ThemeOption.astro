@@ -1,0 +1,25 @@
+---
+// Library: Theme Option. A native radio styled as a pill, so arrow keys move between options.
+interface Props { name: string; value: string; label: string; checked?: boolean; state?: 'focus' }
+const { name, value, label, checked = false, state } = Astro.props;
+---
+<label class="theme-option t-label-ui" data-state={state}>
+  <input class="visually-hidden" type="radio" name={name} value={value} checked={checked} />
+  <span>{label}</span>
+</label>
+
+<style>
+  .theme-option {
+    display: inline-flex;
+    padding: 10px 18px;
+    border: var(--border-heavy) solid var(--color-decorative-ink);
+    border-radius: var(--radius-full);
+    color: var(--color-decorative-ink);
+    cursor: pointer;
+  }
+  .theme-option:has(input:checked) { background: var(--color-decorative-ink); color: var(--color-bg-page); }
+  .theme-option:has(input:focus-visible), .theme-option[data-state='focus'] {
+    outline: var(--border-heavy) solid var(--color-text-primary);
+    outline-offset: 3px;
+  }
+</style>
