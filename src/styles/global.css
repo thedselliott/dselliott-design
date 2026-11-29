@@ -3,6 +3,9 @@
 *, *::before, *::after { box-sizing: border-box; }
 
 html {
+  /* Always keep room for the scrollbar, so centered things (logo, bottom buttons) sit in the same place on
+     short pages and long ones. */
+  scrollbar-gutter: stable;
   color-scheme: light dark;
   -webkit-text-size-adjust: 100%;
 }

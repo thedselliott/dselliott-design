@@ -97,6 +97,7 @@ const sizes = type === 'gallery' ? '(min-width: 1024px) 760px, calc(100vw - 40px
 
 <style>
   .lightbox {
+    overscroll-behavior: contain;
     --stage-max: 760px;
     --stage-ratio: 4 / 3;
     --stage-top: 48px;
@@ -117,7 +118,8 @@ const sizes = type === 'gallery' ? '(min-width: 1024px) 760px, calc(100vw - 40px
   .lightbox--collection { --stage-max: 632px; --stage-ratio: 1; --stage-top: 64px; }
   .lightbox[open] { display: grid; grid-template-rows: minmax(0, 1fr) auto; }
   .lightbox::backdrop { background: transparent; }
-  :global(html:has(dialog[data-lightbox][open])) { overflow: hidden; }
+  /* Scrolling stays inside the dialog instead of reaching the page. (Locking the page with overflow: hidden
+     hid the scrollbar, which made everything centered jump sideways as the dialog opened and closed.) */
 
   .lightbox__slides { margin: 0; padding: 20px 20px 0; list-style: none; display: grid; align-content: center; overflow: auto; }
   .lightbox__slide[hidden] { display: none; }
