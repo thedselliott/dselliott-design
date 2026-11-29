@@ -1,0 +1,12 @@
+---
+// Library: Expertise Link. Display-size arrow link; hover and focus turn it coral and slide the arrow.
+interface Props { href: string; label: string; state?: 'hover' | 'focus' }
+const { href, label, state } = Astro.props;
+---
+<a class="expertise-link t-heading-h4" href={href} data-state={state}><span>{label}</span><span aria-hidden="true">→</span></a>
+<style>
+  .expertise-link { display: inline-flex; align-items: center; gap: var(--spacing-2); color: var(--color-text-primary); text-decoration: none;
+    transition: gap var(--duration-base) var(--easing-overshoot), color var(--duration-base) var(--easing-standard); }
+  .expertise-link:hover, .expertise-link:focus-visible, .expertise-link[data-state] { gap: 14px; color: var(--color-text-accent); }
+  .expertise-link[data-state='focus'] { outline: var(--border-heavy) solid var(--color-text-primary); outline-offset: 3px; }
+</style>

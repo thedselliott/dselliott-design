@@ -1,0 +1,43 @@
+---
+// Library: Site Notice (Aqua). A dismissible notice; the dismissal is remembered in this browser.
+import Icon from './Icon.astro';
+interface Props { id?: string }
+const { id = 'notice-2026-wip' } = Astro.props;
+---
+<aside class="site-notice" aria-label="Site notice" data-notice-id={id}>
+  <div class="site-notice__content">
+    <p class="site-notice__label t-label-handwritten">Work in progress</p>
+    <p class="site-notice__message t-body-md"><slot /></p>
+  </div>
+  <button class="site-notice__close" type="button" aria-label="Dismiss notice"><Icon name="close-small" /></button>
+</aside>
+<script is:inline define:vars={{ id }}>
+  try { if (localStorage.getItem('dismissed:' + id)) document.currentScript.previousElementSibling.hidden = true; } catch (e) {}
+</script>
+
+<style>
+  .site-notice {
+    display: flex; gap: var(--spacing-2); padding: 16px 8px 20px 20px; border-radius: 24px;
+    background: var(--color-decorative-aqua); color: var(--color-text-on-aqua);
+  }
+  .site-notice[hidden] { display: none; }
+  .site-notice__content { flex: 1; display: grid; gap: 6px; }
+  .site-notice p { margin: 0; }
+  .site-notice :global(a) { color: inherit; text-decoration: underline; }
+  .site-notice :global(a:focus-visible) { outline-color: var(--color-text-on-aqua); }
+  .site-notice__close {
+    display: grid; place-items: center; flex: none; inline-size: 44px; block-size: 44px; margin-block-start: -10px;
+    padding: 0; border: 0; background: none; color: var(--color-text-on-aqua); cursor: pointer;
+  }
+  .site-notice__close:focus-visible { outline-color: var(--color-text-on-aqua); }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.site-notice').forEach((n) => {
+    n.querySelector('.site-notice__close')?.addEventListener('click', () => {
+      n.hidden = true;
+      try { localStorage.setItem(`dismissed:${n.dataset.noticeId}`, '1'); } catch (e) {}
+      (document.querySelector('main') as HTMLElement | null)?.focus();
+    });
+  });
+</script>

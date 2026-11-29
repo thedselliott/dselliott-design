@@ -1,12 +1,14 @@
 ---
 // Stroke icons from the library (Menu Button, Back to Top). Stroke follows currentColor.
-interface Props { name: 'menu' | 'close' | 'accessibility' | 'arrow-up' }
+interface Props { name: 'menu' | 'close' | 'accessibility' | 'arrow-up' | 'close-small' | 'chevron-down' }
 const { name } = Astro.props;
 const icons = {
   menu: { w: 16, h: 14, d: 'M0 1H16M0 7H16M0 13H16' },
   close: { w: 16, h: 16, d: 'M0.707108 0.707108L14.7071 14.7071M14.7071 0.707108L0.707108 14.7071' },
   accessibility: { w: 16, h: 18, d: 'M1.00019 6.4L8.00019 7.8M8.00019 7.8L15.0002 6.4M8.00019 7.8V11.4M8.00019 11.4L4.60019 16.6M8.00019 11.4L11.4002 16.6M9.40019 2.4C9.40019 3.1732 8.77339 3.8 8.00019 3.8C7.22699 3.8 6.60019 3.1732 6.60019 2.4C6.60019 1.6268 7.22699 1 8.00019 1C8.77339 1 9.40019 1.6268 9.40019 2.4Z' },
   'arrow-up': { w: 14, h: 17, d: 'M7 16V1M13 7L7 1L1 7' },
+  'close-small': { w: 14, h: 14, d: 'M1 1L13 13M13 1L1 13' },
+  'chevron-down': { w: 16, h: 9, d: 'M1 1L8 8L15 1' },
 };
 const i = icons[name];
 ---

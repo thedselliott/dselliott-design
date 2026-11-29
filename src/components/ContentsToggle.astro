@@ -1,0 +1,62 @@
+---
+// Library: Contents Toggle (group pages). A button that opens the Contents list.
+import Icon from './Icon.astro';
+interface Entry { title: string; meta: string; href: string }
+interface Props { count: string; entries: Entry[]; id?: string; open?: boolean }
+const { count, entries, id = 'contents', open = false } = Astro.props;
+---
+<div class="contents" data-open={open ? 'true' : undefined}>
+  <button class="contents__toggle t-body-lg-strong" type="button" aria-expanded={open ? 'true' : 'false'} aria-controls={`${id}-list`}>
+    <span>Contents</span><span aria-hidden="true">·</span><span class="contents__count">{count}</span>
+    <span class="contents__chevron"><Icon name="chevron-down" /></span>
+  </button>
+  <ul class="contents__list" id={`${id}-list`} hidden={!open}>
+    {entries.map((e) => (
+      <li><a href={e.href}><span class="t-heading-h4">{e.title}</span><span class="t-body-sm contents__meta">{e.meta}</span></a></li>
+    ))}
+  </ul>
+</div>
+
+<style>
+  .contents {
+    inline-size: min(100%, var(--layout-column-side));
+    border: var(--border-heavy) solid var(--color-text-primary);
+    /* Closed: half the 61px pill height, so the corners never balloon when it opens.
+       The radius isn't animated; it switches to 24px the moment the panel opens. */
+    border-radius: 30.5px;
+    background: var(--color-bg-page);
+    transition: box-shadow var(--duration-base) var(--easing-overshoot);
+  }
+  .contents:has(.contents__toggle:hover), .contents:has(.contents__toggle:focus-visible) { box-shadow: var(--shadow-offset-hover); }
+  .contents[data-open] { border-radius: 24px; }
+  .contents__toggle {
+    display: flex; align-items: center; gap: var(--spacing-2); inline-size: 100%;
+    padding: 14px 22px; border: 0; background: none; color: var(--color-text-accent); text-align: start; cursor: pointer;
+    border-radius: inherit;
+  }
+  .contents__count { flex: 1; }
+  .contents__chevron { display: inline-flex; transition: transform var(--duration-base) var(--easing-overshoot); }
+  .contents[data-open] .contents__chevron { transform: rotate(180deg); }
+  .contents__list { margin: 0; padding: 0 22px 16px; list-style: none; max-block-size: 60vh; overflow-y: auto; }
+  .contents__list li + li { border-block-start: var(--border-thin) solid var(--color-border-default); }
+  .contents__list a { display: grid; gap: 2px; padding-block: 14px; color: var(--color-text-primary); text-decoration: none; }
+  /* Same soft color fade as the role ticker in "Other areas of expertise". */
+  .contents__list .t-heading-h4 { transition: color var(--duration-base) var(--easing-standard); }
+  .contents__list a:hover .t-heading-h4, .contents__list a:focus-visible .t-heading-h4 { color: var(--color-decorative-coral); }
+  .contents__meta { color: var(--color-text-muted); }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.contents').forEach((box) => {
+    const btn = box.querySelector<HTMLButtonElement>('.contents__toggle')!;
+    const list = box.querySelector<HTMLElement>('.contents__list')!;
+    const set = (open: boolean) => {
+      btn.setAttribute('aria-expanded', String(open));
+      list.hidden = !open;
+      box.toggleAttribute('data-open', open);
+    };
+    btn.addEventListener('click', () => set(btn.getAttribute('aria-expanded') !== 'true'));
+    box.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !list.hidden) { set(false); btn.focus(); } });
+    document.addEventListener('click', (e) => { if (!box.contains(e.target as Node)) set(false); });
+  });
+</script>
