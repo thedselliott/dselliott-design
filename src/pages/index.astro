@@ -1,11 +1,20 @@
 ---
-import Base from '../layouts/Base.astro';
+import Site from '../layouts/Site.astro';
 ---
 
-<Base
+<Site
+  home
   title="Don S. Elliott | Art Director, Brand, UX/UI and Web Designer"
   description="Portfolio of Don S. Elliott: brand identities, websites, design systems and creative direction."
 >
-  <h1>The Portfolio of Don S. Elliott</h1>
-  <p>Coming soon.</p>
-</Base>
+  <div class="placeholder">
+    <h1>The Portfolio of Don S. Elliott</h1>
+    <p>Coming soon.</p>
+    <!-- Temporary: enough height to scroll so Back to Top and the fades can be checked. Phase 5 replaces this page. -->
+    <div style="block-size: 200vh"></div>
+  </div>
+</Site>
+
+<style>
+  .placeholder { padding: 160px var(--layout-page-margin) 0; }
+</style>

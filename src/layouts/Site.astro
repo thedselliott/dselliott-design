@@ -1,0 +1,102 @@
+---
+// Every page: Base (head, theme and motion before paint, skip link) plus the site chrome from the Figma frames.
+// - Logo fixed at the top center (links home), with a page-colored fade under it at the top and bottom
+// - Printer's crop marks in the four corners of the window (desktop)
+// - Bottom button group: Display settings and Menu, centered; Back to Top joins them once you scroll past
+//   the first screen, and the pair slides 30px left to make room
+// - Menu and Display settings overlays, and the footer
+// - Page transitions: the next page moves in from the bottom (700ms), unless animations are paused
+import Base from './Base.astro';
+import Logo from '../components/Logo.astro';
+import IconButton from '../components/IconButton.astro';
+import MenuOverlay from '../components/MenuOverlay.astro';
+import DisplaySettings from '../components/DisplaySettings.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import { menuFor } from '../data/site';
+interface Props { title: string; description: string; noindex?: boolean; home?: boolean }
+const { title, description, noindex, home = false } = Astro.props;
+const path = Astro.url.pathname;
+---
+<Base title={title} description={description} noindex={noindex}>
+  <!-- Comes first in the code so keyboard users reach it early (build plan tab order: skip link, logo,
+       site notice, Display settings and Menu, then the page), though it sits at the edges of the screen. -->
+  <header class:list={['site-chrome', home && 'site-chrome--home']} slot="before-main">
+    <span class="site__top-sentinel" aria-hidden="true" data-top-sentinel></span>
+    <div class="site__fade site__fade--top" aria-hidden="true"></div>
+    <div class="site__fade site__fade--bottom" aria-hidden="true"></div>
+    <a class="site__logo" href="/" aria-label="Don S. Elliott, home" aria-current={path === '/' ? 'page' : undefined}><Logo /></a>
+    <slot name="notice" />
+    <span class="site__crop site__crop--tl" aria-hidden="true"></span>
+    <span class="site__crop site__crop--tr" aria-hidden="true"></span>
+    <span class="site__crop site__crop--bl" aria-hidden="true"></span>
+    <span class="site__crop site__crop--br" aria-hidden="true"></span>
+    <div class="site__pair" data-controls>
+      <IconButton icon="accessibility" label="Display settings" aria-haspopup="dialog" aria-expanded="false" data-overlay-open="display-settings" />
+      <IconButton icon="menu" label="Menu" aria-haspopup="dialog" aria-expanded="false" data-overlay-open="site-menu" />
+    </div>
+  </header>
+  <slot />
+  <Fragment slot="after-main">
+    <SiteFooter />
+    <IconButton class="site__top" icon="arrow-up" label="Back to top" data-back-to-top />
+    <MenuOverlay items={menuFor(path)} />
+    <DisplaySettings />
+  </Fragment>
+</Base>
+
+<script>
+  const body = document.body;
+  const sentinel = document.querySelector('[data-top-sentinel]');
+  const top = document.querySelector<HTMLButtonElement>('[data-back-to-top]');
+  if (sentinel && top) {
+    // Back to Top shows once the first screen has scrolled away. While hidden (visibility: hidden) it's
+    // out of the tab order and unseen by screen readers.
+    new IntersectionObserver(([e]) => body.classList.toggle('has-top', !e.isIntersecting)).observe(sentinel);
+    top.addEventListener('click', () => {
+      const instant = document.documentElement.dataset.motion === 'paused';
+      window.scrollTo({ top: 0, behavior: instant ? 'auto' : 'smooth' });
+      document.getElementById('main')?.focus({ preventScroll: true });
+    });
+  }
+</script>
+
+<style>
+  /* Spans the first screen; Back to Top appears once it has scrolled out of view. */
+  .site__top-sentinel { position: absolute; inset: 0 0 auto; block-size: 100svh; pointer-events: none; }
+
+  /* Fades: the page color, solid at the edge, melting into the content (gradients from the Figma masks). */
+  .site__fade { position: fixed; inset-inline: 0; z-index: 10; pointer-events: none; }
+  .site__fade--top { inset-block-start: 0; block-size: var(--layout-top-fade); background: linear-gradient(to bottom, var(--color-bg-page) 85%, transparent); }
+  .site-chrome--home .site__fade--top { block-size: 100px; }
+  .site__fade--bottom { inset-block-end: 0; block-size: 140px; background: linear-gradient(to top, var(--color-bg-page) 50%, transparent); }
+  @media (min-width: 1024px) { .site-chrome--home .site__fade--top { block-size: var(--layout-top-fade); } }
+
+  .site__logo { position: fixed; z-index: 20; inset-block-start: 36px; inset-inline-start: 50%; translate: -50% 0; line-height: 0; view-transition-name: site-logo; }
+  .site__logo :global(svg) { inline-size: 56px; block-size: 56px; }
+  @media (min-width: 1024px) { .site__logo { inset-block-start: 24px; } }
+
+  /* Corner crop marks (desktop): 12px ticks, 4px clear of a corner point 28px in from each edge. */
+  .site__crop { display: none; position: fixed; z-index: 20; inline-size: 0; block-size: 0; pointer-events: none; }
+  @media (min-width: 1024px) { .site__crop { display: block; } }
+  .site__crop::before, .site__crop::after { content: ''; position: absolute; background: var(--color-decorative-ink); }
+  .site__crop::before { inline-size: 12px; block-size: 1px; inset-block-start: -0.5px; }
+  .site__crop::after { inline-size: 1px; block-size: 12px; inset-inline-start: -0.5px; }
+  .site__crop--tl { inset-block-start: 28px; inset-inline-start: 28px; }
+  .site__crop--tr { inset-block-start: 28px; inset-inline-end: 28px; }
+  .site__crop--bl { inset-block-end: 28px; inset-inline-start: 28px; }
+  .site__crop--br { inset-block-end: 28px; inset-inline-end: 28px; }
+  .site__crop--tl::before, .site__crop--bl::before { inset-inline-end: 4px; }
+  .site__crop--tr::before, .site__crop--br::before { inset-inline-start: 4px; }
+  .site__crop--tl::after, .site__crop--tr::after { inset-block-end: 4px; }
+  .site__crop--bl::after, .site__crop--br::after { inset-block-start: 4px; }
+
+  /* Bottom buttons, measured from the screen's center line: the pair at -52px and +8px; with Back to Top
+     (at +38px) the pair moves 30px left, so the three stay centered. */
+  .site__pair { position: fixed; z-index: 20; inset-block-end: 24px; inset-inline-start: calc(50% - 52px); display: flex; gap: var(--spacing-4);
+    view-transition-name: site-controls; transition: translate var(--duration-base) var(--easing-overshoot); }
+  :global(body.has-top) .site__pair { translate: -30px 0; }
+  :global(.site__top) { position: fixed; z-index: 20; inset-block-end: 24px; inset-inline-start: calc(50% + 38px); opacity: 0; translate: 0 8px; visibility: hidden;
+    view-transition-name: site-top;
+    transition: opacity var(--duration-base) var(--easing-standard), translate var(--duration-base) var(--easing-overshoot), visibility 0s linear var(--duration-base); }
+  :global(body.has-top .site__top) { opacity: 1; translate: 0 0; visibility: visible; transition-delay: 0s; }
+</style>

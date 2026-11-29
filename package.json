@@ -15,7 +15,7 @@
     "tokens": "node scripts/build-tokens.mjs",
     "check:tokens": "node scripts/build-tokens.mjs --check",
     "check:html": "html-validate \"dist/**/*.html\"",
-    "check:links": "linkinator dist --recurse --skip \"^(?!http://localhost)\"",
+    "check:links": "linkinator dist --recurse --skip \"^https?://(?!localhost|127\\\\.0\\\\.0\\\\.1)\"",
     "check:a11y": "node scripts/a11y.mjs",
     "verify": "npm run check:tokens && npm run build && npm run check:html && npm run check:links && npm run check:a11y"
   },
