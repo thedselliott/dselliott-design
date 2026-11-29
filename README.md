@@ -27,7 +27,12 @@ The live site can't be edited directly. It only changes when `main` changes.
 
 ## Tokens
 
-`tokens/tokens.json` is exported from the Figma library's variables. Don't edit it or `src/styles/tokens.css` by hand: change the variable in Figma, re-export, then run `npm run tokens`.
+`tokens/tokens.json` is the export of the Figma library's variables, text styles and effect styles. Don't edit it or `src/styles/tokens.css` by hand: change it in Figma, re-export, then run `npm run tokens`.
+
+- Color tokens switch between Light and Dark with the visitor's theme setting.
+- Layout tokens use the Mobile values below 1024px and the Desktop values from 1024px up.
+- Each Figma text style becomes a class, for example `.t-heading-h2` or `.t-label-handwritten`.
+- `tokens/contrast-pairs.json` lists every text and background pairing in the design. The token check recalculates them in Light and Dark and fails if any drops below WCAG AA. Add a pairing whenever the design introduces a new one.
 
 ## What belongs in this repo
 

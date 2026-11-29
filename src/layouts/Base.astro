@@ -1,8 +1,5 @@
 ---
-import '@fontsource/lato/400.css';
-import '@fontsource/lato/400-italic.css';
-import '@fontsource/lato/700.css';
-import '@fontsource/lato/900.css';
+import '../styles/fonts.css';
 import '@fontsource-variable/funnel-display';
 import '@fontsource/nothing-you-could-do';
 import '../styles/global.css';
@@ -25,6 +22,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <meta name="generator" content={Astro.generator} />
+    <link rel="preload" href="/fonts/lato/LatoLatin-Regular.woff2" as="font" type="font/woff2" crossorigin />
     <!-- Apply saved Display settings before the page draws, so there's no flash of the wrong theme or of motion. -->
     <script is:inline>
       (() => {

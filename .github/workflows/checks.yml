@@ -23,7 +23,7 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Tokens CSS matches tokens.json
+      - name: Tokens match Figma export, contrast pairings pass AA
         run: npm run check:tokens
 
       - name: Type and template check
