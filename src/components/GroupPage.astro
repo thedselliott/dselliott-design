@@ -1,0 +1,72 @@
+---
+// Group page (Figma "… · Group page"): the area's title (Display/XL) with the Contents dropdown beside it,
+// one Group Card per collection or case study, then "Other areas of expertise". Gallery images either open
+// that card's gallery lightbox or link to its page, as in Figma.
+import Site from '../layouts/Site.astro';
+import GroupCard from './GroupCard.astro';
+import ContentsToggle from './ContentsToggle.astro';
+import OtherAreas from './OtherAreas.astro';
+import HoverImage from './HoverImage.astro';
+import Photo from './Photo.astro';
+import Lightbox from './Lightbox.astro';
+import { roleFor, type Group } from '../data/groups';
+interface Props { group: Group; description: string }
+const { group, description } = Astro.props;
+const sizes = '(min-width: 1024px) 461px, 280px';
+const roles = group.otherAreas.map((slug) => ({ label: roleFor[slug], href: `/${slug}/` }));
+---
+<Site title={`${group.title} | Don S. Elliott`} description={description}>
+  <div class="group-page">
+    <div class="group-page__title-row">
+      <h1 class="group-page__title t-display-xl">{group.title}</h1>
+      {group.cards.length > 1 && (
+        <div class="group-page__contents">
+          <ContentsToggle count={group.count!} entries={group.cards.map((c) => ({ title: c.title, meta: c.eyebrow, href: `#${c.id}` }))} />
+        </div>
+      )}
+    </div>
+
+    <div class="group-page__cards">
+      {group.cards.map((card) => {
+        const lb = `lb-${card.id}`;
+        return (
+          <GroupCard id={card.id} eyebrow={card.eyebrow} title={card.title} summary={card.summary} href={card.href} action={card.action} aspect={card.aspect}>
+            {card.images.map((im, i) => (
+              <li>
+                {card.kind === 'lightbox' ? (
+                  <button type="button" class:list={['group-page__open', im.fit === 'cover' && 'is-cover']} aria-haspopup="dialog" data-lightbox-open={lb} data-index={i}>
+                    <Photo src={im.src} alt={im.alt} sizes={sizes} />
+                  </button>
+                ) : (
+                  <HoverImage src={im.src} hoverSrc={im.hover} alt={im.alt} href={card.href} sizes={sizes} class={im.fit === 'cover' ? 'is-cover' : undefined} />
+                )}
+              </li>
+            ))}
+          </GroupCard>
+        );
+      })}
+    </div>
+
+    <div class="group-page__other"><OtherAreas roles={roles} /></div>
+  </div>
+
+  {group.cards.filter((c) => c.kind === 'lightbox').map((card) => (
+    <Lightbox id={`lb-${card.id}`} label={`${card.title} gallery`}
+      items={card.images.map((im) => ({ src: im.large ?? im.src, alt: im.alt, title: card.lightboxTitle ?? card.title }))} />
+  ))}
+</Site>
+
+<style>
+  .group-page__title-row { display: grid; gap: 16px; padding: 8px var(--layout-page-margin) 24px; }
+  .group-page__title { margin: 0; }
+  .group-page__contents { padding-block-start: 12px; }
+  .group-page__cards { display: grid; gap: 64px; padding: 24px var(--layout-page-margin) 64px; }
+  .group-page__other { padding: 0 var(--layout-page-margin); }
+  .group-page__open { padding: 0; border: 0; cursor: zoom-in; }
+
+  @media (min-width: 1024px) {
+    .group-page { --page-top-desktop: 104px; }
+    .group-page__title-row { grid-template-columns: 773fr 387fr; gap: 40px; align-items: start; padding: 24px var(--layout-page-margin) 32px; }
+    .group-page__cards { gap: 96px; padding: 48px var(--layout-page-margin) 96px; }
+  }
+</style>

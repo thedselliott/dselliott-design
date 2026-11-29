@@ -233,7 +233,7 @@ const stateName = (s?: string) => s ? s[0].toUpperCase() + s.slice(1) : 'Default
   .tiles .cell { inline-size: min(100%, 300px); }
   .hero-demo { inline-size: min(100%, 698px); margin-inline: auto; }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: var(--spacing-8); }
-  .ph { display: grid; place-items: center; aspect-ratio: 461 / 288.5; border: var(--border-heavy) dashed var(--color-border-default); color: var(--color-text-secondary); }
+  .ph { display: grid; place-items: center; background: none !important; aspect-ratio: 461 / 288.5; border: var(--border-heavy) dashed var(--color-border-default); color: var(--color-text-secondary); }
   .on-dark { background: var(--color-bg-lightbox); padding: var(--spacing-6); color: var(--color-text-on-lightbox); }
   .on-dark .t-caption { color: var(--color-text-on-lightbox); }
 </style>

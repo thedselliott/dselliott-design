@@ -1,0 +1,15 @@
+---
+import GroupPage from '../../components/GroupPage.astro';
+import { groups } from '../../data/groups';
+export function getStaticPaths() {
+  return groups.map((group) => ({ params: { area: group.slug }, props: { group } }));
+}
+const { group } = Astro.props;
+const descriptions: Record<string, string> = {
+  'art-creative-direction': 'Art and creative direction by Don S. Elliott: the idaho.gov modernization and Narwhal, an agency website system.',
+  'brand-design': 'Brand design by Don S. Elliott: logos, print, style guides and brand case studies.',
+  'ux-ui-design': 'UX/UI design by Don S. Elliott: the State of Idaho design system, three state sites and mobile navigation.',
+  'web-design': 'Web design by Don S. Elliott: a selection from 400+ website builds spanning 25 years.',
+};
+---
+<GroupPage group={group} description={descriptions[group.slug]} />
