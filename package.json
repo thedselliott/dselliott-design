@@ -31,6 +31,7 @@
     "html-validate": "^11.23.0",
     "linkinator": "^8.1.0",
     "playwright": "^1.65.1",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "wrangler": "^4.169.0"
   }
 }
