@@ -40,7 +40,9 @@ const { count, entries, id = 'contents', open = false } = Astro.props;
   .contents__list { margin: 0; padding: 0 22px 16px; list-style: none; max-block-size: 60vh; overflow-y: auto; }
   .contents__list li + li { border-block-start: var(--border-thin) solid var(--color-border-default); }
   .contents__list a { display: grid; gap: 2px; padding-block: 14px; color: var(--color-text-primary); text-decoration: none; }
-  .contents__list a:hover .t-heading-h4, .contents__list a:focus-visible .t-heading-h4 { color: var(--color-text-accent); }
+  /* Same soft color fade as the role ticker in "Other areas of expertise". */
+  .contents__list .t-heading-h4 { transition: color var(--duration-base) var(--easing-standard); }
+  .contents__list a:hover .t-heading-h4, .contents__list a:focus-visible .t-heading-h4 { color: var(--color-decorative-coral); }
   .contents__meta { color: var(--color-text-muted); }
 </style>
 
