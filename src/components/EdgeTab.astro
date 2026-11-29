@@ -1,0 +1,30 @@
+---
+// Library: Back Tab and Forward Tab. Ice-blue tab flush to a screen edge with a pointing hand.
+// Hover and keyboard focus pull the tab out 10px. The page positions it (fixed to the left or right edge).
+import HandIcon from './HandIcon.astro';
+interface Props { href: string; label: string; direction: 'back' | 'forward'; accessibleLabel?: string; state?: 'hover' | 'focus'; class?: string }
+const { href, label, direction, accessibleLabel, state, class: cls } = Astro.props;
+---
+<a class:list={['edge-tab', `edge-tab--${direction}`, 't-label-ui', cls]} href={href} aria-label={accessibleLabel} data-state={state}>
+  {direction === 'back' && <HandIcon direction="left" />}
+  <span>{label}</span>
+  {direction === 'forward' && <HandIcon direction="right" />}
+</a>
+
+<style>
+  .edge-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-2);
+    padding: var(--spacing-3) var(--spacing-6);
+    background: var(--color-decorative-ice-blue);
+    color: var(--color-text-on-aqua);
+    text-decoration: none;
+    transition: padding var(--duration-base) var(--easing-overshoot);
+  }
+  .edge-tab--back { border-radius: 0 var(--radius-full) var(--radius-full) 0; }
+  .edge-tab--forward { border-radius: var(--radius-full) 0 0 var(--radius-full); }
+  .edge-tab--back:hover, .edge-tab--back:focus-visible, .edge-tab--back[data-state] { padding-inline-start: 34px; }
+  .edge-tab--forward:hover, .edge-tab--forward:focus-visible, .edge-tab--forward[data-state] { padding-inline-end: 34px; }
+  .edge-tab[data-state='focus'] { outline: var(--border-heavy) solid var(--color-text-primary); outline-offset: 3px; }
+</style>

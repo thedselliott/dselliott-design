@@ -1,0 +1,58 @@
+---
+// "Other areas of expertise": a scrolling ticker of role links (library: Role Ticker Item).
+// Screen readers and keyboards get each role once; the repeated copies that make the loop are hidden.
+// The ticker stops with Pause animations, and while hovered or focused.
+import Rule from './Rule.astro';
+interface Role { label: string; href: string }
+interface Props { roles: Role[] }
+const { roles } = Astro.props;
+const copies = 4;
+---
+<nav class="other-areas" aria-labelledby="other-areas-title">
+  <Rule emphasis="subtle" />
+  <h2 id="other-areas-title" class="other-areas__title t-label-handwritten">Other areas of expertise</h2>
+  <div class="ticker">
+    <ul class="ticker__track">
+      {Array.from({ length: copies }).map((_, c) => roles.map((r) => (
+        <li aria-hidden={c > 0 ? 'true' : undefined}>
+          <a class="ticker__item t-heading-ticker" href={r.href} tabindex={c > 0 ? -1 : undefined}>{r.label}</a>
+          <span class="ticker__sep t-heading-ticker" aria-hidden="true">•</span>
+        </li>
+      )))}
+    </ul>
+  </div>
+</nav>
+
+<style>
+  .other-areas { display: grid; gap: 20px; }
+  .other-areas__title { margin: 0; color: var(--color-text-accent-strong); }
+  .ticker {
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--layout-edge-fade), #000 calc(100% - var(--layout-edge-fade)), transparent);
+    mask-image: linear-gradient(to right, transparent, #000 var(--layout-edge-fade), #000 calc(100% - var(--layout-edge-fade)), transparent);
+  }
+  .ticker__track {
+    display: flex;
+    inline-size: max-content;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    /* Moves by exactly half its length (2 of 4 copies), then loops seamlessly. About 36px a second, as in Figma. */
+    animation: ticker var(--ticker-duration, 80s) linear infinite;
+  }
+  .ticker:hover .ticker__track, .ticker:focus-within .ticker__track { animation-play-state: paused; }
+  .ticker__track li { display: flex; align-items: center; gap: 14px; padding-inline-end: 14px; }
+  .ticker__item { color: var(--color-decorative-ink); text-decoration: none; transition: color var(--duration-base) var(--easing-standard); }
+  .ticker__item:hover, .ticker__item:focus-visible { color: var(--color-decorative-coral); }
+  .ticker__sep { color: var(--color-decorative-ink); }
+  @keyframes ticker { to { transform: translateX(-50%); } }
+</style>
+
+<script>
+  // Keep the speed constant (≈36px/s) whatever the length of the role names.
+  document.querySelectorAll<HTMLElement>('.ticker__track').forEach((track) => {
+    const set = () => track.style.setProperty('--ticker-duration', `${track.scrollWidth / 2 / 36}s`);
+    set();
+    window.addEventListener('resize', set);
+  });
+</script>

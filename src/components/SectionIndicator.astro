@@ -1,0 +1,43 @@
+---
+// Library: Indicator Step stack. One square per section; ink fades from 1/n at the top to full at the bottom.
+// The current section shows solid coral (or aqua). Each square links to its section.
+interface Section { id: string; label: string }
+interface Props { sections: Section[]; current?: number; highlight?: 'coral' | 'aqua'; label?: string }
+const { sections, current = 0, highlight = 'coral', label = 'Sections' } = Astro.props;
+const n = sections.length;
+---
+{n >= 2 && (
+  <nav class:list={['section-indicator', `section-indicator--${highlight}`]} aria-label={label}>
+    <ol>
+      {sections.map((s, i) => (
+        <li><a href={`#${s.id}`} style={`--ink-opacity: ${(i + 1) / n}`} aria-current={i === current ? 'true' : undefined}>
+          <span class="visually-hidden">{s.label}</span></a></li>
+      ))}
+    </ol>
+  </nav>
+)}
+
+<style>
+  .section-indicator ol { display: grid; margin: 0; padding: 0; list-style: none; }
+  .section-indicator a { position: relative; display: block; inline-size: 16px; block-size: 16px; }
+  .section-indicator a::before { content: ''; position: absolute; inset: 0; background: var(--color-decorative-ink); opacity: var(--ink-opacity); }
+  .section-indicator a::after { content: ''; position: absolute; inset: 0; opacity: 0; transition: opacity var(--duration-base) var(--easing-standard); }
+  .section-indicator--coral a::after { background: var(--color-decorative-coral); }
+  .section-indicator--aqua a::after { background: var(--color-decorative-aqua); }
+  .section-indicator a[aria-current='true']::after, .section-indicator a:hover::after { opacity: 1; }
+</style>
+
+<script>
+  // Mark the section in view as current.
+  document.querySelectorAll<HTMLElement>('.section-indicator').forEach((nav) => {
+    const links = [...nav.querySelectorAll<HTMLAnchorElement>('a')];
+    const targets = links.map((a) => document.querySelector(a.hash)).filter(Boolean) as Element[];
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (!e.isIntersecting) return;
+        links.forEach((a) => (a.hash === `#${e.target.id}` ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+      });
+    }, { rootMargin: '-45% 0px -45% 0px' });
+    targets.forEach((t) => io.observe(t));
+  });
+</script>

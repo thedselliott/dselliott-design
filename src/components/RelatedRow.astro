@@ -1,0 +1,32 @@
+---
+// Library: Related Row. A full-width link: title and client on the left, relationship and arrow on the right.
+interface Props { href: string; title: string; client: string; relationship: string; state?: 'hover' | 'focus' }
+const { href, title, client, relationship, state } = Astro.props;
+---
+<a class="related-row" href={href} data-state={state}>
+  <div class="related-row__entry">
+    <h3 class="related-row__title t-heading-h3">{title}</h3>
+    <span class="related-row__client t-label-handwritten">{client}</span>
+  </div>
+  <span class="related-row__rel t-body-lg-strong"><span>{relationship}</span><span aria-hidden="true">→</span></span>
+</a>
+
+<style>
+  .related-row {
+    display: grid; grid-template-columns: minmax(0, var(--layout-column-main)) 1fr; align-items: center; gap: var(--layout-column-gap);
+    padding-block: 20px; color: var(--color-text-primary); text-decoration: none;
+  }
+  .related-row__entry { display: grid; gap: var(--spacing-1); }
+  .related-row__title { margin: 0; transition: color var(--duration-base) var(--easing-standard); }
+  .related-row__client { color: var(--color-text-accent-strong); }
+  .related-row__rel { display: inline-flex; justify-content: end; align-items: center; gap: var(--spacing-2); padding-inline-end: 6px;
+    transition: gap var(--duration-base) var(--easing-overshoot), padding var(--duration-base) var(--easing-overshoot), color var(--duration-base) var(--easing-standard); }
+  .related-row:hover .related-row__title, .related-row:focus-visible .related-row__title, .related-row[data-state] .related-row__title,
+  .related-row:hover .related-row__rel, .related-row:focus-visible .related-row__rel, .related-row[data-state] .related-row__rel { color: var(--color-text-accent); }
+  .related-row:hover .related-row__rel, .related-row:focus-visible .related-row__rel, .related-row[data-state] .related-row__rel { gap: 14px; padding-inline-end: 0; }
+  .related-row[data-state='focus'] { outline: var(--border-heavy) solid var(--color-text-primary); outline-offset: 3px; }
+  @media (max-width: 1023px) {
+    .related-row { grid-template-columns: 1fr; gap: var(--spacing-2); }
+    .related-row__rel { justify-content: start; }
+  }
+</style>
