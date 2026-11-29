@@ -1,0 +1,82 @@
+---
+// Case-study hero slideshow with crop marks. Each image holds 3s, then the marks converge to a "+" as the
+// window closes (0.6s, anticipating ease), the "+" holds 0.3s while the image swaps, and the marks spring
+// back out revealing the next one (0.6s). Loops through every image.
+// Pause animations (or the device's reduced-motion setting) stops it on the current image. It also rests
+// while off screen or in a background tab. Every image's alt text stays available to screen readers.
+import type { ImageMetadata } from 'astro';
+import Photo from './Photo.astro';
+import { springEasing } from '../lib/spring';
+interface Props { images: { src: ImageMetadata; alt: string }[]; label: string; sizes?: string }
+const { images, label, sizes = '(min-width: 1024px) 548px, calc(100vw - 100px)' } = Astro.props;
+const first = images[0].src;
+// Figma: spring mass 1, stiffness 400, damping 22 over the 600ms slideshow duration.
+const spring = springEasing(1, 400, 22, 600);
+---
+<div class="crop-show" role="group" aria-label={label} data-crop-show style={`--window-ratio: ${first.width} / ${first.height}; --ease-open: ${spring}`}>
+  <div class="crop-show__window">
+    {images.map((im, i) => <Photo src={im.src} alt={im.alt} sizes={sizes} loading={i === 0 ? 'eager' : 'lazy'} class={i === 0 ? 'is-current' : undefined} />)}
+  </div>
+  <span class="crop-show__marks" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+</div>
+
+<script>
+  const HOLD = 3000, MOVE = 600, PLUS = 300;
+  const paused = () => document.documentElement.dataset.motion === 'paused';
+  const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+  document.querySelectorAll<HTMLElement>('[data-crop-show]').forEach((show) => {
+    const imgs = [...show.querySelectorAll<HTMLImageElement>('.crop-show__window img')];
+    if (imgs.length < 2) return;
+    let index = 0, visible = true;
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(show);
+    // Resting = paused by the visitor, off screen, or in a background tab.
+    const resting = () => paused() || !visible || document.hidden;
+    const whenAwake = async () => { while (resting()) await wait(250); };
+
+    (async function loop() {
+      for (;;) {
+        await wait(HOLD);
+        await whenAwake();
+        imgs[(index + 1) % imgs.length].loading = 'eager';
+        show.classList.add('is-closed');
+        await wait(MOVE + PLUS);
+        imgs[index].classList.remove('is-current');
+        index = (index + 1) % imgs.length;
+        imgs[index].classList.add('is-current');
+        show.classList.remove('is-closed');
+        await wait(MOVE);
+      }
+    })();
+  });
+</script>
+
+<style>
+  .crop-show { --ease: var(--ease-open); position: relative; padding: 16px; }
+  .crop-show.is-closed { --ease: var(--easing-anticipate); }
+  .crop-show__window {
+    display: grid;
+    aspect-ratio: var(--window-ratio);
+    background: var(--color-bg-image-plate);
+    clip-path: inset(0);
+    transition: clip-path var(--duration-slideshow) var(--ease);
+  }
+  .is-closed .crop-show__window { clip-path: inset(50%); }
+  .crop-show__window :global(img) { grid-area: 1 / 1; inline-size: 100%; block-size: 100%; object-fit: contain; mix-blend-mode: multiply; opacity: 0; }
+  .crop-show__window :global(img.is-current) { opacity: 1; }
+  /* The marks ride on a box the size of the window that shrinks to a point in the middle when it closes. */
+  .crop-show__marks { position: absolute; inset: 16px; pointer-events: none; transition: inset var(--duration-slideshow) var(--ease); }
+  .is-closed .crop-show__marks { inset: 50%; }
+  .crop-show__marks i { position: absolute; inline-size: 0; block-size: 0; }
+  .crop-show__marks i::before, .crop-show__marks i::after { content: ''; position: absolute; background: var(--color-decorative-ink); }
+  .crop-show__marks i::before { inline-size: 12px; block-size: 1px; inset-block-start: -0.5px; }
+  .crop-show__marks i::after { inline-size: 1px; block-size: 12px; inset-inline-start: -0.5px; }
+  .crop-show__marks i:nth-child(1) { inset: 0 auto auto 0; }
+  .crop-show__marks i:nth-child(2) { inset: 0 0 auto auto; }
+  .crop-show__marks i:nth-child(3) { inset: auto auto 0 0; }
+  .crop-show__marks i:nth-child(4) { inset: auto 0 0 auto; }
+  .crop-show__marks i:nth-child(odd)::before { inset-inline-start: -16px; }
+  .crop-show__marks i:nth-child(even)::before { inset-inline-start: 4px; }
+  .crop-show__marks i:nth-child(-n + 2)::after { inset-block-start: -16px; }
+  .crop-show__marks i:nth-child(n + 3)::after { inset-block-start: 4px; }
+</style>

@@ -1,0 +1,46 @@
+---
+// Library: Grid Tile (collection pages). Image, coral "client · year" slug and an H4 title. At rest the image is
+// the misregistered version; hover or keyboard focus snaps it into register. The title is a button that opens
+// the collection's lightbox at this tile, and its click area covers the whole tile.
+// Aspect "original" keeps the image's own shape (Websites). "square-plain" puts it on a 1:1 plate (Logos, Print).
+import type { ImageMetadata } from 'astro';
+import Photo from './Photo.astro';
+interface Props {
+  src: ImageMetadata; hoverSrc?: ImageMetadata; alt: string; slug: string; title: string;
+  aspect?: 'original' | 'square-plain'; lightbox: string; index: number; headingLevel?: 2 | 3 | 4;
+  sizes?: string; state?: 'hover' | 'focus';
+}
+const { src, hoverSrc, alt, slug, title, aspect = 'original', lightbox, index, headingLevel = 3, sizes = '(min-width: 1024px) 384px, calc(100vw - 68px)', state } = Astro.props;
+const H = `h${headingLevel}` as "h2" | "h3" | "h4";
+---
+<article class={`grid-tile grid-tile--${aspect}`} data-state={state}>
+  <div class="grid-tile__image">
+    <Photo src={src} alt={alt} sizes={sizes} class="grid-tile__rest" />
+    {hoverSrc && <Photo src={hoverSrc} alt="" sizes={sizes} class="grid-tile__hover" />}
+  </div>
+  <div class="grid-tile__caption">
+    <p class="grid-tile__slug t-label-eyebrow">{slug}</p>
+    <H class="grid-tile__title t-heading-h4">
+      <button type="button" class="grid-tile__open" aria-haspopup="dialog" data-lightbox-open={lightbox} data-index={index}>{title}</button>
+    </H>
+  </div>
+</article>
+
+<style>
+  .grid-tile { position: relative; display: grid; gap: 14px; align-content: start; }
+  .grid-tile__image { display: grid; }
+  .grid-tile__image :global(img) { grid-area: 1 / 1; inline-size: 100%; block-size: 100%; transition: opacity var(--duration-slow) var(--easing-standard); }
+  .grid-tile--square-plain .grid-tile__image { aspect-ratio: 1; background: var(--color-bg-image-plate); }
+  .grid-tile--square-plain .grid-tile__image :global(img) { object-fit: contain; mix-blend-mode: multiply; }
+  .grid-tile :global(.grid-tile__hover) { opacity: 0; }
+  .grid-tile:has(:global(.grid-tile__hover)):is(:hover, :focus-within, [data-state]) :global(.grid-tile__rest) { opacity: 0; }
+  .grid-tile:is(:hover, :focus-within, [data-state]) :global(.grid-tile__hover) { opacity: 1; }
+  .grid-tile__caption { display: grid; gap: var(--spacing-1); }
+  .grid-tile__slug { margin: 0; color: var(--color-text-accent); }
+  .grid-tile__title { margin: 0; color: var(--color-text-primary); }
+  .grid-tile__open { all: unset; cursor: pointer; }
+  .grid-tile__open::after { content: ''; position: absolute; inset: 0; }
+  /* The focus ring goes round the whole tile, as in the library's Focus state. */
+  .grid-tile__open:focus-visible { outline: none; }
+  .grid-tile:has(.grid-tile__open:focus-visible), .grid-tile[data-state='focus'] { outline: var(--border-heavy) solid var(--color-text-primary); outline-offset: 3px; }
+</style>

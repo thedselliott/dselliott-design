@@ -1,0 +1,38 @@
+---
+// Library: Crop-mark Image (case studies). The image sits between printer's crop marks: 1px ink, 12px long,
+// 4px from each corner, with 16px above and below for the marks. Images multiply onto the page in Light;
+// in Dark they sit on a cream plate so artwork made for paper still reads.
+import type { ImageMetadata } from 'astro';
+import Photo from './Photo.astro';
+interface Props { src: ImageMetadata; alt: string; caption?: string; sizes?: string; loading?: 'lazy' | 'eager' }
+const { src, alt, caption, sizes = '(min-width: 1024px) 773px, calc(100vw - 68px)', loading } = Astro.props;
+---
+<figure class="crop-image">
+  <div class="crop-image__frame">
+    <div class="crop-image__plate"><Photo src={src} alt={alt} sizes={sizes} loading={loading} /></div>
+    <span class="crop-marks" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+  </div>
+  {caption && <figcaption class="crop-image__caption t-caption">{caption}</figcaption>}
+</figure>
+
+<style>
+  .crop-image { margin: 0; display: grid; gap: var(--spacing-2); }
+  .crop-image__frame { position: relative; padding-block: 16px; }
+  .crop-image__plate { background: var(--color-bg-image-plate); }
+  .crop-image__plate :global(img) { inline-size: 100%; block-size: auto; object-fit: contain; mix-blend-mode: multiply; }
+  .crop-image__caption { color: var(--color-text-secondary); }
+  /* Marks: each corner draws a horizontal (::before) and a vertical (::after) tick, set 4px off the image. */
+  .crop-marks { position: absolute; inset: 16px 0; pointer-events: none; }
+  .crop-marks i { position: absolute; inline-size: 0; block-size: 0; }
+  .crop-marks i::before, .crop-marks i::after { content: ''; position: absolute; background: var(--color-decorative-ink); }
+  .crop-marks i::before { inline-size: 12px; block-size: 1px; inset-block-start: -0.5px; }
+  .crop-marks i::after { inline-size: 1px; block-size: 12px; inset-inline-start: -0.5px; }
+  .crop-marks i:nth-child(1) { inset: 0 auto auto 0; }
+  .crop-marks i:nth-child(2) { inset: 0 0 auto auto; }
+  .crop-marks i:nth-child(3) { inset: auto auto 0 0; }
+  .crop-marks i:nth-child(4) { inset: auto 0 0 auto; }
+  .crop-marks i:nth-child(odd)::before { inset-inline-start: -16px; }
+  .crop-marks i:nth-child(even)::before { inset-inline-start: 4px; }
+  .crop-marks i:nth-child(-n + 2)::after { inset-block-start: -16px; }
+  .crop-marks i:nth-child(n + 3)::after { inset-block-start: 4px; }
+</style>
