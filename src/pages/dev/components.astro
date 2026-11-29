@@ -156,7 +156,7 @@ const stateName = (s?: string) => s ? s[0].toUpperCase() + s.slice(1) : 'Default
   .stack p { margin: 0; }
   .full-bleed { padding-inline: var(--layout-page-margin); max-inline-size: calc(1200px + 2 * var(--layout-page-margin)); margin-inline: auto; }
   .stats { gap: var(--spacing-12); }
-  .ph { display: grid; place-items: center; aspect-ratio: 461 / 288.5; background: var(--color-border-default); color: var(--color-text-muted); }
+  .ph { display: grid; place-items: center; aspect-ratio: 461 / 288.5; border: var(--border-heavy) dashed var(--color-border-default); color: var(--color-text-secondary); }
   .on-dark { background: var(--color-bg-lightbox); padding: var(--spacing-6); color: var(--color-text-on-lightbox); }
   .on-dark .t-caption { color: var(--color-text-on-lightbox); }
 </style>
