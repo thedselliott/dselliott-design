@@ -7,6 +7,8 @@
   "workers_dev": true,
   // A preview link for every branch and pull request.
   "preview_urls": true,
+  // Required by `wrangler preview` (Cloudflare Worker Previews), which builds each branch's preview. Can stay empty.
+  "previews": {},
   "assets": {
     "directory": "./dist",
     "not_found_handling": "404-page"
