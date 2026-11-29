@@ -17,6 +17,9 @@ body {
 
 img, svg, video { max-width: 100%; height: auto; display: block; }
 
+/* Links take the surrounding text color (tokens), so they meet contrast in Light and Dark. */
+a { color: inherit; text-underline-offset: 0.15em; }
+
 /* Skip link: hidden until focused with the keyboard. */
 .skip-link {
   position: absolute;
