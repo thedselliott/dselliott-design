@@ -21,9 +21,11 @@ const { count, entries, id = 'contents', open = false } = Astro.props;
   .contents {
     inline-size: min(100%, var(--layout-column-side));
     border: var(--border-heavy) solid var(--color-text-primary);
-    border-radius: 999px;
+    /* Closed: half the 61px pill height, so the corners never balloon when it opens.
+       The radius isn't animated; it switches to 24px the moment the panel opens. */
+    border-radius: 30.5px;
     background: var(--color-bg-page);
-    transition: box-shadow var(--duration-base) var(--easing-overshoot), border-radius var(--duration-base) var(--easing-standard);
+    transition: box-shadow var(--duration-base) var(--easing-overshoot);
   }
   .contents:has(.contents__toggle:hover), .contents:has(.contents__toggle:focus-visible) { box-shadow: var(--shadow-offset-hover); }
   .contents[data-open] { border-radius: 24px; }
