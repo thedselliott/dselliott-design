@@ -50,6 +50,7 @@ const { id, label } = Astro.props;
 
 <style>
   .overlay {
+    overscroll-behavior: contain;
     position: fixed;
     inset: 0;
     inline-size: 100%;
@@ -65,10 +66,14 @@ const { id, label } = Astro.props;
     opacity: 0;
     transition: opacity 300ms ease-out, overlay 300ms ease-out allow-discrete, display 300ms ease-out allow-discrete;
   }
-  .overlay[open] { opacity: 1; display: grid; grid-template-rows: auto 1fr auto; justify-items: center; }
+  /* Layout lives on the base rule so it holds while the overlay fades out: [open] goes away the moment
+     closing starts, and the contents would otherwise snap to the left edge for the 300ms fade. */
+  .overlay { grid-template-rows: auto 1fr auto; justify-items: center; }
+  .overlay[open] { opacity: 1; display: grid; }
   @starting-style { .overlay[open] { opacity: 0; } }
   .overlay::backdrop { background: transparent; }
-  :global(html:has(dialog[data-overlay][open])) { overflow: hidden; }
+  /* Scrolling stays inside the dialog instead of reaching the page. (Locking the page with overflow: hidden
+     hid the scrollbar, which made everything centered jump sideways as the dialog opened and closed.) */
 
   /* Halftone glows: dot patterns from the Figma overlay, colored by tokens through a mask. */
   .overlay__glow {

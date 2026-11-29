@@ -1,8 +1,14 @@
 ---
-import Base from '../layouts/Base.astro';
+import Site from '../layouts/Site.astro';
 ---
 
-<Base title="Page not found | Don S. Elliott" description="The page you're looking for doesn't exist.">
-  <h1>Page not found</h1>
-  <p><a href="/">Go to the home page</a></p>
-</Base>
+<Site title="Page not found | Don S. Elliott" description="The page you're looking for doesn't exist." noindex>
+  <div class="placeholder">
+    <h1>Page not found</h1>
+    <p><a href="/">Go to the home page</a></p>
+  </div>
+</Site>
+
+<style>
+  .placeholder { padding: 160px var(--layout-page-margin) 40px; }
+</style>

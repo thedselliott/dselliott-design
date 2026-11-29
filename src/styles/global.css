@@ -3,6 +3,9 @@
 *, *::before, *::after { box-sizing: border-box; }
 
 html {
+  /* Always keep room for the scrollbar, so centered things (logo, bottom buttons) sit in the same place on
+     short pages and long ones. */
+  scrollbar-gutter: stable;
   color-scheme: light dark;
   -webkit-text-size-adjust: 100%;
 }
@@ -61,3 +64,13 @@ a { color: inherit; text-underline-offset: 0.15em; }
   transition-duration: 0.001ms !important;
   scroll-behavior: auto !important;
 }
+
+/* Page transitions (Figma: next page moves in from the bottom, 700ms, back-in-out easing).
+   The logo and bottom buttons stay put. Off when animations are paused. */
+@view-transition { navigation: auto; }
+::view-transition-old(root) { animation: none; }
+::view-transition-new(root) { animation: page-in var(--duration-menu) var(--easing-menu) both; }
+::view-transition-group(site-logo), ::view-transition-group(site-controls), ::view-transition-group(site-top) { animation: none; }
+@keyframes page-in { from { transform: translateY(100%); } }
+:root[data-motion='paused']::view-transition-new(root),
+:root[data-motion='paused']::view-transition-old(root) { animation: none; }
