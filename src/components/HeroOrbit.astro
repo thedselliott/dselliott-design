@@ -5,7 +5,8 @@
 // Orbit: each role sits on the circle twice. The first set are the links; the second set repeats them for
 // the eye, so it's hidden from screen readers and skipped by Tab. A role lights coral as it passes the
 // pointing hand (left side), on hover and on keyboard focus. Hovering or focusing a role holds the orbit
-// still so it's easy to click.
+// still so it's easy to click. Which role is lit is worked out live from where the orbit has turned to and
+// where the hand's fingertip points, so it always matches what's on screen.
 //
 // Eyes: drawn live from the same sphere projection as the library component (src/lib/eyes.ts). With a
 // mouse they follow the pointer and blink every 3.5s. On touch screens they idle (center, glance up-right,
@@ -19,9 +20,6 @@ const { roles, label = 'Areas of work' } = Astro.props;
 
 // Where each label starts on the circle (degrees clockwise from 12 o'clock), from the Figma orbit.
 const starts = [0, 53.8, 97.2, 139.9, 180, 233.7, 277.1, 319.9];
-// When each label is lit as it passes the hand, in seconds into the 40s turn (Figma "Lit" layers).
-// These match the current four labels; new labels of a different length would need new timings.
-const litStart = [23.43, 19.35, 15.27, 11.53, 3.44, 39.35, 35.31, 31.54];
 const C = 331;
 const pt = (deg: number, r: number) => [C + r * Math.sin((deg * Math.PI) / 180), C - r * Math.cos((deg * Math.PI) / 180)].map((v) => v.toFixed(1)).join(' ');
 const arc = (a: number, b: number, r: number) => `M${pt(a, r)} A${r} ${r} 0 0 1 ${pt(b, r)}`;
@@ -35,7 +33,7 @@ const labels = starts.map((deg, i) => ({
   offset: `${((deg / 720) * 100).toFixed(3)}%`,
   hit: arc(deg, starts[(i + 1) % 8] + (i === 7 ? 360 : 0), 345),
   focus: arc(deg + 1, starts[(i + 1) % 8] + (i === 7 ? 360 : 0) - 9, 323),
-  delay: `${(litStart[i] - 40).toFixed(2)}s`,
+  start: deg,
 }));
 const sides = [-1, 1] as const;
 ---
@@ -48,7 +46,7 @@ const sides = [-1, 1] as const;
           <a class="hero-orbit__role" href={l.href} aria-label={l.copy ? undefined : l.label} aria-hidden={l.copy ? 'true' : undefined} tabindex={l.copy ? -1 : undefined}>
             <path class="hero-orbit__hit" d={l.hit} />
             <path class="hero-orbit__focus" d={l.focus} />
-            <text class="hero-orbit__text"><textPath href={`#${uid}`} startOffset={l.offset}><tspan class={`hero-orbit__label hero-orbit__label--${l.kind}`} style={`animation-delay: ${l.delay}`}>{l.label}</tspan><tspan class="hero-orbit__sep">{'  •  '}</tspan></textPath></text>
+            <text class="hero-orbit__text"><textPath href={`#${uid}`} startOffset={l.offset}><tspan class="hero-orbit__label" data-start={l.start}>{l.label}</tspan><tspan class="hero-orbit__sep">{'  •  '}</tspan></textPath></text>
           </a>
         ))}
       </g>
@@ -75,6 +73,54 @@ const sides = [-1, 1] as const;
   const root = document.documentElement;
   const paused = () => root.dataset.motion === 'paused';
   const touch = window.matchMedia('(hover: none)');
+
+  // Light the role the hand points at. The fingertip sits near the top right of the hand artwork; a level
+  // line from it meets the ring on its left side, and the label covering that angle (after the turn so far)
+  // is lit. Runs ten times a second while the hero is on screen and animations are playing.
+  const R = 331, D2R = Math.PI / 180;
+  document.querySelectorAll<HTMLElement>('[data-hero-orbit]').forEach((hero) => {
+    const hand = document.querySelector<SVGElement>('.home-hero__hand');
+    const spin = hero.querySelector<SVGGElement>('.hero-orbit__spin');
+    const svg = hero.querySelector<SVGSVGElement>('.hero-orbit__orbit svg');
+    if (!hand || !spin || !svg) return;
+    const labels = [...hero.querySelectorAll<SVGTSpanElement>('.hero-orbit__label')].map((el) => ({
+      el, start: Number(el.dataset.start), span: (el.getComputedTextLength() / (2 * Math.PI * R)) * 360,
+    }));
+    let onScreen = true, timer = 0;
+    const turn = () => {
+      const a = spin.getAnimations()[0];
+      return a && a.currentTime != null ? ((Number(a.currentTime) % 40000) / 40000) * 360 : 0;
+    };
+    const tick = () => {
+      const paused = document.documentElement.dataset.motion === 'paused';
+      const visible = getComputedStyle(hand).display !== 'none';
+      let lit: Element | null = null;
+      if (!paused && onScreen && visible) {
+        const ctm = svg.getScreenCTM();
+        const hb = hand.getBoundingClientRect();
+        if (ctm) {
+          const scale = ctm.a, cx = ctm.e + 331 * ctm.a, cy = ctm.f + 331 * ctm.d;
+          const tipY = hb.top + hb.height * 0.3, dy = tipY - cy, r = R * scale;
+          if (Math.abs(dy) < r) {
+            const x = cx - Math.sqrt(r * r - dy * dy);
+            const screen = (Math.atan2(x - cx, cy - tipY) / D2R + 360) % 360; // clockwise from 12 o'clock
+            const local = (screen + turn()) % 360; // the orbit turns counterclockwise
+            for (const l of labels) {
+              const d = (local - l.start + 360) % 360;
+              if (d <= l.span) { lit = l.el; break; }
+            }
+          }
+        }
+      }
+      labels.forEach((l) => l.el.classList.toggle('is-lit', l.el === lit));
+    };
+    new IntersectionObserver(([e]) => {
+      onScreen = e.isIntersecting;
+      clearInterval(timer);
+      if (onScreen) timer = window.setInterval(tick, 100);
+      tick();
+    }).observe(hero);
+  });
 
   document.querySelectorAll<HTMLElement>('[data-hero-orbit]').forEach((hero) => {
     const eyes = hero.querySelector<HTMLElement>('[data-eyes]')!;
@@ -161,11 +207,8 @@ const sides = [-1, 1] as const;
   .hero-orbit__spin { transform-origin: 331px 331px; animation: hero-orbit-spin 40s linear infinite; }
   @keyframes hero-orbit-spin { to { transform: rotate(-360deg); } }
   .hero-orbit__text { font-family: var(--font-funnel-display); font-weight: 600; font-size: 27.6px; letter-spacing: -0.048em; white-space: pre; }
-  .hero-orbit__label { fill: var(--color-decorative-ink); animation: 40s linear infinite both; }
-  .hero-orbit__label--0 { animation-name: hero-orbit-lit-0; }
-  .hero-orbit__label--1 { animation-name: hero-orbit-lit-1; }
-  .hero-orbit__label--2 { animation-name: hero-orbit-lit-2; }
-  .hero-orbit__label--3 { animation-name: hero-orbit-lit-3; }
+  .hero-orbit__label { fill: var(--color-decorative-ink); transition: fill 150ms ease-out; }
+  .hero-orbit__label.is-lit { fill: var(--color-decorative-coral); }
   .hero-orbit__sep { fill: var(--color-decorative-ink); }
   .hero-orbit__hit { fill: none; stroke: transparent; stroke-width: 44px; pointer-events: stroke; }
   .hero-orbit__focus { fill: none; stroke: transparent; stroke-width: 2px; stroke-linecap: round; }
@@ -173,13 +216,8 @@ const sides = [-1, 1] as const;
   .hero-orbit__role:hover .hero-orbit__label, .hero-orbit__role:focus-visible .hero-orbit__label { fill: var(--color-decorative-coral) !important; }
   .hero-orbit__role:focus-visible .hero-orbit__focus { stroke: var(--color-text-primary); }
   /* Hold still while a role is pointed at or focused. */
-  .hero-orbit__orbit:has(.hero-orbit__role:hover, .hero-orbit__role:focus-visible) :is(.hero-orbit__spin, .hero-orbit__label) { animation-play-state: paused; }
-  /* Lit as it passes the hand: 150ms fade in, hold, 150ms fade out (lengths follow each label's size). */
-  @keyframes hero-orbit-lit-0 { 0% { fill: var(--color-decorative-ink); } 0.375%, 11.95% { fill: var(--color-decorative-coral); } 12.325%, 100% { fill: var(--color-decorative-ink); } }
-  @keyframes hero-orbit-lit-1 { 0% { fill: var(--color-decorative-ink); } 0.375%, 8.8% { fill: var(--color-decorative-coral); } 9.175%, 100% { fill: var(--color-decorative-ink); } }
-  @keyframes hero-orbit-lit-2 { 0% { fill: var(--color-decorative-ink); } 0.375%, 8.65% { fill: var(--color-decorative-coral); } 9.025%, 100% { fill: var(--color-decorative-ink); } }
-  @keyframes hero-orbit-lit-3 { 0% { fill: var(--color-decorative-ink); } 0.375%, 7.825% { fill: var(--color-decorative-coral); } 8.2%, 100% { fill: var(--color-decorative-ink); } }
-  :global(:root[data-motion='paused']) .hero-orbit__spin, :global(:root[data-motion='paused']) .hero-orbit__label { animation: none; }
+  .hero-orbit__orbit:has(.hero-orbit__role:hover, .hero-orbit__role:focus-visible) .hero-orbit__spin { animation-play-state: paused; }
+  :global(:root[data-motion='paused']) .hero-orbit__spin { animation: none; }
 
   /* Sphere: aqua tint plus three halftone screens (cyan 15°, magenta 75°, black 45°) from the Figma art,
      each a mask colored by a token. Masks run 30px past the 620px sphere on every side. */

@@ -94,7 +94,14 @@ const noticeLink = `<a href="${enc('mailto:thedselliott@gmail.com')}">let me kno
   /* Space above the page content for the fixed logo (Figma "Top bar": 104 mobile, 88 desktop). Pages can
      change it with --page-top / --page-top-desktop. */
   :global(main) { padding-block-start: var(--page-top, 104px); }
-  @media (min-width: 1024px) { :global(main) { padding-block-start: var(--page-top-desktop, 88px); } }
+  @media (min-width: 1024px) {
+    :global(main) { padding-block-start: var(--page-top-desktop, 88px); }
+    /* Home: center the orbit (its ring center sits 359px into the 698px hero) in the window, so there's equal
+       space above and below the role names at any window height. About 88px in a 900px window, as in Figma. */
+    :global(main:has(.home-hero)) { padding-block-start: max(24px, calc(50svh - 359px)); }
+    /* Group pages: 104px (Figma "Top spacer"). */
+    :global(main:has(.group-page)) { padding-block-start: 104px; }
+  }
 
   /* Site Notice: in the page flow on mobile, under the logo (and then it supplies the top space);
      fixed across the top on desktop, over the logo. */

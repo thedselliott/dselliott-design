@@ -22,7 +22,7 @@ export const areas: Area[] = [
   },
   {
     label: 'UX/UI Design', href: '/ux-ui-design/', pages: [
-      { label: 'idaho.gov', href: '/ux-ui-design/idaho-gov-design-system/' },
+      { label: 'State of Idaho Design System', href: '/ux-ui-design/idaho-gov-design-system/' },
       { label: 'One system, three state sites', href: '/ux-ui-design/one-system-three-state-sites/' },
       { label: 'Navigation within a thumb’s reach', href: '/ux-ui-design/navigation-within-a-thumbs-reach/' },
     ],
@@ -36,11 +36,11 @@ export const areas: Area[] = [
 
 /** Menu items for the page at `path`: the four areas, plus the current deeper page under its area. */
 export function menuFor(path: string) {
-  const items: { label: string; href: string; current?: boolean }[] = [];
+  const items: { label: string; href: string; current?: boolean; child?: boolean }[] = [];
   for (const area of areas) {
     const child = area.pages.find((p) => p.href === path);
     items.push({ label: area.label, href: area.href, current: path === area.href });
-    if (child) items.push({ ...child, current: true });
+    if (child) items.push({ ...child, current: true, child: true });
   }
   return items;
 }

@@ -1,22 +1,23 @@
 ---
 // Library: Hover Image (group pages). Shows the misregistered version at rest and swaps to the in-register
 // version on hover or keyboard focus. The second image is decorative, so only the first carries alt text.
+// Without hoverSrc it's a plain image (or image link).
 import type { ImageMetadata } from 'astro';
 import Photo from './Photo.astro';
-interface Props { src: ImageMetadata; hoverSrc: ImageMetadata; alt: string; href?: string; sizes?: string; state?: 'hover' | 'focus'; class?: string }
+interface Props { src: ImageMetadata; hoverSrc?: ImageMetadata; alt: string; href?: string; sizes?: string; state?: 'hover' | 'focus'; class?: string }
 const { src, hoverSrc, alt, href, sizes = '(min-width: 1024px) 461px, 280px', state, class: cls } = Astro.props;
 const Tag = href ? 'a' : 'div';
 ---
-<Tag class:list={['hover-image', cls]} href={href} data-state={state}>
+<Tag class:list={['hover-image', hoverSrc && 'hover-image--swap', cls]} href={href} data-state={state}>
   <Photo src={src} alt={alt} sizes={sizes} class="hover-image__rest" />
-  <Photo src={hoverSrc} alt="" sizes={sizes} class="hover-image__hover" />
+  {hoverSrc && <Photo src={hoverSrc} alt="" sizes={sizes} class="hover-image__hover" />}
 </Tag>
 
 <style>
   .hover-image { display: grid; }
-  .hover-image :global(img) { grid-area: 1 / 1; inline-size: 100%; block-size: 100%; object-fit: contain; transition: opacity var(--duration-base) var(--easing-standard); }
+  .hover-image :global(img) { grid-area: 1 / 1; inline-size: 100%; block-size: 100%; min-block-size: 0; object-fit: contain; transition: opacity var(--duration-base) var(--easing-standard); }
   .hover-image :global(.hover-image__hover) { opacity: 0; }
-  .hover-image:hover :global(.hover-image__rest), .hover-image:focus-visible :global(.hover-image__rest), .hover-image[data-state] :global(.hover-image__rest) { opacity: 0; }
-  .hover-image:hover :global(.hover-image__hover), .hover-image:focus-visible :global(.hover-image__hover), .hover-image[data-state] :global(.hover-image__hover) { opacity: 1; }
+  .hover-image--swap:is(:hover, :focus-visible, [data-state]) :global(.hover-image__rest) { opacity: 0; }
+  .hover-image--swap:is(:hover, :focus-visible, [data-state]) :global(.hover-image__hover) { opacity: 1; }
   .hover-image[data-state='focus'] { outline: var(--border-heavy) solid var(--color-text-primary); outline-offset: 3px; }
 </style>

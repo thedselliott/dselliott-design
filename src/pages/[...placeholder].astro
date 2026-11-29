@@ -4,7 +4,7 @@
 import Site from '../layouts/Site.astro';
 import { areas } from '../data/site';
 export function getStaticPaths() {
-  const built: string[] = [];
+  const built: string[] = ['/art-creative-direction/', '/brand-design/', '/ux-ui-design/', '/web-design/'];
   return areas
     .flatMap((a) => [a, ...a.pages])
     .filter((p) => !built.includes(p.href))

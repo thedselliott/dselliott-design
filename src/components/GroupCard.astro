@@ -1,18 +1,20 @@
 ---
 // Library: Group Card (group pages). Rule, eyebrow + H2 title, a horizontal image slider, summary, button.
 // Title, images and button all go to the same page. The slider scrolls sideways with a trackpad,
-// touch or the arrow keys once focused, and fades out at the screen edges.
+// touch or the arrow keys once focused, and fades out at the screen edges. Gallery images are 280 x 210 on
+// mobile; on desktop 461 wide at 4:3 (case study galleries) or 16:10 (collections), per `aspect`.
 import Eyebrow from './Eyebrow.astro';
 import Rule from './Rule.astro';
 import Button from './Button.astro';
-interface Props { eyebrow: string; title: string; summary: string; href: string; action: string; id?: string }
-const { eyebrow, title, summary, href, action, id } = Astro.props;
+interface Props { eyebrow: string; title: string; summary: string; href: string; action: string; id?: string; aspect?: '4/3' | '16/10' }
+const { eyebrow, title, summary, href, action, id, aspect = '16/10' } = Astro.props;
+const titleId = id ? `${id}-title` : undefined;
 ---
-<article class="group-card" aria-labelledby={id}>
+<article class="group-card" id={id} aria-labelledby={titleId} style={`--card-aspect: ${aspect === '4/3' ? '4 / 3' : '461 / 289'}`}>
   <Rule emphasis="subtle" />
   <hgroup class="group-card__head">
     <Eyebrow text={eyebrow} />
-    <h2 class="t-heading-h2" id={id}><a href={href}>{title}</a></h2>
+    <h2 class="t-heading-h2" id={titleId}><a href={href}>{title}</a></h2>
   </hgroup>
   <section class="group-card__slider" tabindex="0" aria-label={`${title}: images`}>
     <ul><slot /></ul>
@@ -22,7 +24,8 @@ const { eyebrow, title, summary, href, action, id } = Astro.props;
 </article>
 
 <style>
-  .group-card { display: grid; gap: 20px; justify-items: start; }
+  .group-card { display: grid; gap: 20px; justify-items: start; scroll-margin-block-start: 192px; }
+  @media (min-width: 1024px) { .group-card { scroll-margin-block-start: 144px; } }
   .group-card > :global(.rule) { justify-self: stretch; }
   .group-card__head { display: grid; gap: 0; margin: 0; }
   .group-card__head h2 { margin: -4px 0 0; }
@@ -42,6 +45,10 @@ const { eyebrow, title, summary, href, action, id } = Astro.props;
   .group-card__slider:focus-visible { outline-offset: -3px; }
   .group-card__slider ul { display: flex; gap: var(--spacing-6); inline-size: max-content; margin: 0; padding: 0 var(--layout-page-margin); list-style: none; }
   .group-card__slider :global(li) { flex: none; inline-size: var(--layout-slider-image); scroll-snap-align: start; scroll-margin-inline-start: var(--layout-page-margin); }
-  .group-card__slider :global(img) { display: block; inline-size: 100%; block-size: auto; aspect-ratio: 461 / 288.5; object-fit: contain; }
+  /* overflow: clip lets aspect-ratio win over the images inside, so every box keeps its shape. */
+  .group-card__slider :global(li > *) { display: grid; inline-size: 100%; aspect-ratio: 4 / 3; overflow: clip; background: var(--color-bg-image-plate); }
+  @media (min-width: 1024px) { .group-card__slider :global(li > *) { aspect-ratio: var(--card-aspect); } }
+  .group-card__slider :global(img) { display: block; inline-size: 100%; block-size: 100%; object-fit: contain; }
+  .group-card__slider :global(.is-cover img) { object-fit: cover; }
   .group-card__summary { max-inline-size: var(--layout-measure); margin: 0; color: var(--color-text-secondary); }
 </style>
