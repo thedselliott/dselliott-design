@@ -185,7 +185,8 @@ const sides = [-1, 1] as const;
      each a mask colored by a token. Masks run 30px past the 620px sphere on every side. */
   .hero-orbit__sphere { inset-inline-start: 5.587%; inset-block-start: 7.02%; inline-size: 88.825%; aspect-ratio: 1; border-radius: 50%; pointer-events: none; }
   .hero-orbit__sphere::before { content: ''; position: absolute; inset: 0; border-radius: 50%; background: var(--color-decorative-aqua); opacity: 0.2; }
-  .hero-orbit__dots { position: absolute; inset: -4.839%; mix-blend-mode: var(--halftone-blend, multiply); -webkit-mask: var(--dots) center / 100% 100% no-repeat; mask: var(--dots) center / 100% 100% no-repeat; }
+  /* Clipped to the sphere, as the Figma frame is: the 620px circle is 45.588% of the 680px mask box. */
+  .hero-orbit__dots { position: absolute; inset: -4.839%; clip-path: circle(45.588% at 50% 50%); mix-blend-mode: var(--halftone-blend, multiply); -webkit-mask: var(--dots) center / 100% 100% no-repeat; mask: var(--dots) center / 100% 100% no-repeat; }
   .hero-orbit__dots--c { --dots: url('/images/hero/halftone-c.webp'); background: var(--color-decorative-aqua); opacity: 0.28; }
   .hero-orbit__dots--m { --dots: url('/images/hero/halftone-m.webp'); background: var(--color-decorative-coral); opacity: 0.13; }
   .hero-orbit__dots--k { --dots: url('/images/hero/halftone-k.webp'); background: var(--color-decorative-ink); opacity: 0.14; }
