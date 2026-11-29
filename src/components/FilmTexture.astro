@@ -15,7 +15,9 @@
 <style>
   .film { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
   /* Monotone noise, gray at up to 10% (Figma: noise effect on the page color). */
-  .film__grain { position: absolute; inset: -4px; background: url('/images/film/grain.png') repeat; animation: film-grain 2s step-end infinite; }
+  /* Anchored to the window (background-attachment: fixed) so the grain in the top and bottom fades lines up
+     with it exactly; both step through the same film-grain offsets (global.css). */
+  .film__grain { position: absolute; inset: 0; background: url('/images/film/grain.png') repeat fixed; animation: film-grain 2s step-end infinite; }
   /* Scratches and dust: 1440px tiles exported from the Figma layers, colored with the ink token. */
   .film__layer { position: absolute; inset: 0; background: var(--color-decorative-ink); -webkit-mask: var(--m) 0 0 / 1440px 1440px repeat; mask: var(--m) 0 0 / 1440px 1440px repeat; animation: film-flicker var(--d) step-end infinite; }
   .film__layer--scratches-a { --m: url('/images/film/scratches-a.webp'); --d: 4.3s; }
@@ -23,11 +25,6 @@
   .film__layer--dust-a { --m: url('/images/film/dust-a.webp'); --d: 2.9s; animation-delay: -0.4s; }
   .film__layer--dust-b { --m: url('/images/film/dust-b.webp'); --d: 3.3s; animation-delay: -2.2s; }
   .film__layer--dust-c { --m: url('/images/film/dust-c.webp'); --d: 3.1s; animation-delay: -1.7s; }
-  @keyframes film-grain {
-    0% { translate: 1px 1px; } 8.33% { translate: -2px -2px; } 16.67% { translate: 2px -1px; } 25% { translate: 0 0; }
-    33.33% { translate: 0 1px; } 41.67% { translate: -2px 2px; } 50% { translate: 1px -1px; } 58.33% { translate: 2px 1px; }
-    66.67% { translate: -1px 1px; } 75% { translate: -1px 2px; } 83.33% { translate: 1px 0; } 91.67% { translate: -2px -1px; }
-  }
   @keyframes film-flicker {
     0% { opacity: 1; } 9% { opacity: 0; } 17% { opacity: 1; } 31% { opacity: 1; } 38% { opacity: 0; } 46% { opacity: 1; }
     58% { opacity: 0; } 63% { opacity: 1; } 77% { opacity: 0; } 84% { opacity: 1; } 93% { opacity: 0; }

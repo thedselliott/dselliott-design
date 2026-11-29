@@ -75,10 +75,16 @@ const noticeLink = `<a href="${enc('mailto:thedselliott@gmail.com')}">let me kno
   .site__top-sentinel { position: absolute; inset: 0 0 auto; block-size: 100svh; pointer-events: none; }
 
   /* Fades: the page color, solid at the edge, melting into the content (gradients from the Figma masks). */
-  .site__fade { position: fixed; inset-inline: 0; z-index: 10; pointer-events: none; }
-  .site__fade--top { inset-block-start: 0; block-size: var(--layout-top-fade); background: linear-gradient(to bottom, var(--color-bg-page) 85%, transparent); }
+  /* Fades: page color with the film grain in it, fading from fully covered at the screen edge to nothing at
+     the inner edge over their full height. The curve eases out at both ends so there's no visible line
+     where the fade starts or stops, and the grain matches the film behind it so the two read as one. */
+  .site__fade { position: fixed; inset-inline: 0; z-index: 10; pointer-events: none; background: var(--color-bg-page); overflow: hidden;
+    --fade: #000 0%, rgb(0 0 0 / 0.95) 15%, rgb(0 0 0 / 0.82) 30%, rgb(0 0 0 / 0.62) 45%, rgb(0 0 0 / 0.4) 60%, rgb(0 0 0 / 0.2) 75%, rgb(0 0 0 / 0.06) 90%, transparent 100%; }
+  .site__fade::after { content: ''; position: absolute; inset: 0; background: url('/images/film/grain.png') repeat fixed; animation: film-grain 2s step-end infinite; }
+  :global(:root[data-motion='paused']) .site__fade::after { animation: none; }
+  .site__fade--top { inset-block-start: 0; block-size: var(--layout-top-fade); -webkit-mask: linear-gradient(to bottom, var(--fade)); mask: linear-gradient(to bottom, var(--fade)); }
   .site-chrome--home .site__fade--top { block-size: 100px; }
-  .site__fade--bottom { inset-block-end: 0; block-size: 140px; background: linear-gradient(to top, var(--color-bg-page) 50%, transparent); }
+  .site__fade--bottom { inset-block-end: 0; block-size: 140px; -webkit-mask: linear-gradient(to top, var(--fade)); mask: linear-gradient(to top, var(--fade)); }
   @media (min-width: 1024px) { .site-chrome--home .site__fade--top { block-size: var(--layout-top-fade); } }
 
   .site__logo { position: fixed; z-index: 20; inset-block-start: 36px; inset-inline-start: 50%; translate: -50% 0; line-height: 0; view-transition-name: site-logo; }
