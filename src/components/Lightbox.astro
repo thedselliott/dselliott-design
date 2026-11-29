@@ -116,7 +116,8 @@ const sizes = type === 'gallery' ? '(min-width: 1024px) 760px, calc(100vw - 40px
     overflow: hidden;
   }
   .lightbox--collection { --stage-max: 632px; --stage-ratio: 1; --stage-top: 64px; }
-  .lightbox[open] { display: grid; grid-template-rows: minmax(0, 1fr) auto; }
+  .lightbox { grid-template-rows: minmax(0, 1fr) auto; }
+  .lightbox[open] { display: grid; }
   .lightbox::backdrop { background: transparent; }
   /* Scrolling stays inside the dialog instead of reaching the page. (Locking the page with overflow: hidden
      hid the scrollbar, which made everything centered jump sideways as the dialog opened and closed.) */
