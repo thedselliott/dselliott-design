@@ -1,0 +1,95 @@
+{
+  "$description": "Text/background pairings checked against WCAG AA in Light and Dark by scripts/build-tokens.mjs --check. Add a pairing whenever a new one appears in the design.",
+  "pairs": [
+    {
+      "fg": "color/text/primary",
+      "bg": "color/bg/page",
+      "min": 4.5,
+      "where": "Headings and body"
+    },
+    {
+      "fg": "color/decorative/ink",
+      "bg": "color/bg/page",
+      "min": 4.5,
+      "where": "Hero, ticker, orbit roles"
+    },
+    {
+      "fg": "color/text/secondary",
+      "bg": "color/bg/page",
+      "min": 4.5,
+      "where": "Body copy"
+    },
+    {
+      "fg": "color/text/muted",
+      "bg": "color/bg/page",
+      "min": 4.5,
+      "where": "Footer and captions"
+    },
+    {
+      "fg": "color/text/accent-strong",
+      "bg": "color/bg/page",
+      "min": 4.5,
+      "where": "Handwritten coral labels"
+    },
+    {
+      "fg": "color/text/accent",
+      "bg": "color/bg/page",
+      "min": 4.5,
+      "where": "Contents toggle"
+    },
+    {
+      "fg": "color/decorative/coral",
+      "bg": "color/bg/page",
+      "min": 3,
+      "where": "Orbit role hover (large text)"
+    },
+    {
+      "fg": "color/text/primary",
+      "bg": "color/decorative/highlighter",
+      "min": 4.5,
+      "where": "Eyebrows"
+    },
+    {
+      "fg": "color/text/on-aqua",
+      "bg": "color/decorative/aqua",
+      "min": 4.5,
+      "where": "Aqua stat circles, Site Notice"
+    },
+    {
+      "fg": "color/bg/page",
+      "bg": "color/decorative/coral",
+      "min": 4.5,
+      "where": "Coral stat circles"
+    },
+    {
+      "fg": "color/text/on-aqua",
+      "bg": "color/decorative/ice-blue",
+      "min": 4.5,
+      "where": "Back and Next tabs"
+    },
+    {
+      "fg": "color/text/on-lightbox",
+      "bg": "color/bg/lightbox",
+      "min": 4.5,
+      "where": "Lightbox text"
+    },
+    {
+      "fg": "color/text/accent-on-dark",
+      "bg": "color/bg/lightbox",
+      "min": 4.5,
+      "where": "Coral text on the lightbox"
+    },
+    {
+      "fg": "color/bg/page",
+      "bg": "color/text/primary",
+      "min": 4.5,
+      "where": "Selected theme option"
+    },
+    {
+      "fg": "color/text/primary",
+      "bg": "color/bg/page",
+      "min": 3,
+      "where": "Focus ring (non-text, 3:1)"
+    }
+  ]
+}
