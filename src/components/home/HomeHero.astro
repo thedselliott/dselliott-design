@@ -1,0 +1,58 @@
+---
+// Home hero (Figma "Hero"): the title artwork as the page's h1 (its text is there for screen readers and
+// search, the artwork shows it), the "Click one to learn more!" hint with the
+// pointing hand (desktop), and the sphere, eyes and orbit of role links.
+import HeroOrbit from '../HeroOrbit.astro';
+import title from '../../assets/svg/title.svg?raw';
+import hand from '../../assets/svg/hand.svg?raw';
+interface Role { label: string; href: string }
+interface Props { roles: [Role, Role, Role, Role] }
+const { roles } = Astro.props;
+---
+<section class="home-hero" aria-labelledby="home-title">
+  <div class="home-hero__title">
+    <h1 id="home-title" class="home-hero__h1">
+      <span class="visually-hidden">The Portfolio of Don S. Elliott</span>
+      <svg class="home-hero__art" viewBox="0 0 480 261" aria-hidden="true" focusable="false" set:html={title} />
+    </h1>
+    <p class="home-hero__hint">Click one to learn more!</p>
+    <svg class="home-hero__hand" viewBox="0 0 99 67" aria-hidden="true" focusable="false" set:html={hand} />
+  </div>
+  <div class="home-hero__art-wrap"><HeroOrbit roles={roles} /></div>
+</section>
+
+<style>
+  .home-hero { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 0 var(--layout-page-margin) 24px; overflow-x: clip; }
+  .home-hero__title { position: relative; justify-self: center; inline-size: min(258px, 100%); }
+  .home-hero__h1 { margin: 0; line-height: 0; }
+  .home-hero__art { inline-size: 100%; block-size: auto; overflow: visible; }
+  .home-hero__art :global(.ink) { fill: var(--color-decorative-ink); }
+  .home-hero__art :global(.coral) { fill: var(--color-decorative-coral); }
+  .home-hero__art :global(.aqua) { fill: var(--color-decorative-aqua); }
+  .home-hero__hint, .home-hero__hand { display: none; }
+  /* Mobile: the art bleeds past the margins, 480px wide and centered (Figma "Hero art (bleed)"). */
+  .home-hero__art-wrap { inline-size: 480px; max-inline-size: none; margin-block-start: -6px; margin-inline: calc((100% - 480px) / 2); }
+
+  @media (min-width: 1024px) {
+    .home-hero { grid-template-columns: 480fr 698fr; gap: 40px; align-items: center; padding: 0 0 0 var(--layout-page-margin); overflow-x: visible; }
+    .home-hero__title { justify-self: stretch; inline-size: auto; max-inline-size: 480px; padding-block-start: 18px; }
+    .home-hero__art-wrap { inline-size: 100%; max-inline-size: 698px; margin: 0; }
+    /* Figma rotates the hint 8° counterclockwise and places it, and the hand, against the 480px title. */
+    .home-hero__hint {
+      display: block; position: absolute; inset-inline-start: 7.3%; inset-block-start: 116%; margin: 0; white-space: nowrap;
+      font-family: var(--font-funnel-display); font-weight: 600; font-size: 22px; line-height: 1.27; color: var(--color-decorative-ink);
+      text-transform: uppercase; rotate: -8deg; transform-origin: 0 0;
+    }
+    .home-hero__hand { display: block; position: absolute; inset-inline-start: 74.2%; inset-block-start: 88.5%; inline-size: 20.4%; block-size: auto; animation: home-hand 2.5s infinite; }
+    .home-hero__hand :global(.ink) { fill: var(--color-decorative-ink); }
+  }
+  /* The hand nudges toward the orbit twice, then rests (Figma: 8.9px right, 1.3px up). */
+  @keyframes home-hand {
+    0% { translate: 0 0; animation-timing-function: cubic-bezier(0, 0, 0.58, 1); }
+    9.6% { translate: 8.9px -1.3px; animation-timing-function: cubic-bezier(0.42, 0, 0.58, 1); }
+    21.6% { translate: 0 0; animation-timing-function: cubic-bezier(0, 0, 0.58, 1); }
+    31.2% { translate: 8.9px -1.3px; animation-timing-function: var(--easing-menu); }
+    54%, 100% { translate: 0 0; }
+  }
+  :global(:root[data-motion='paused']) .home-hero__hand { animation: none; }
+</style>

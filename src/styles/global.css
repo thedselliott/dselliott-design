@@ -74,3 +74,11 @@ a { color: inherit; text-underline-offset: 0.15em; }
 @keyframes page-in { from { transform: translateY(100%); } }
 :root[data-motion='paused']::view-transition-new(root),
 :root[data-motion='paused']::view-transition-old(root) { animation: none; }
+
+/* Images that come in Light and Dark versions: show the one for the current theme. */
+:root[data-theme='dark'] .only-light, :root[data-theme='light'] .only-dark { display: none; }
+@media (prefers-color-scheme: dark) { :root[data-theme='system'] .only-light { display: none; } }
+@media (prefers-color-scheme: light) { :root[data-theme='system'] .only-dark { display: none; } }
+
+/* In-page links (Home's orbit and section indicator) glide unless animations are paused. */
+:root:not([data-motion='paused']) { scroll-behavior: smooth; }
