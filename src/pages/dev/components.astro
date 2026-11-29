@@ -16,6 +16,12 @@ import SectionIndicator from '../../components/SectionIndicator.astro';
 import ContentsToggle from '../../components/ContentsToggle.astro';
 import RelatedRow from '../../components/RelatedRow.astro';
 import SiteNotice from '../../components/SiteNotice.astro';
+import ChapterHead from '../../components/ChapterHead.astro';
+import Facts from '../../components/Facts.astro';
+import Callout from '../../components/Callout.astro';
+import StatCircle from '../../components/StatCircle.astro';
+import GroupCard from '../../components/GroupCard.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
 const roles = [
   { label: 'Art/Creative Director', href: '#' },
   { label: 'UX/UI Designer', href: '#' },
@@ -34,7 +40,7 @@ const stateName = (s?: string) => s ? s[0].toUpperCase() + s.slice(1) : 'Default
   <div class="preview">
     <header class="preview__bar">
       <h1 class="t-heading-h2">Components</h1>
-      <p class="t-body-sm">Batches 1 and 2. Compare with the Portfolio Design System library. States are forced for review; the real ones respond to hover, press and keyboard focus.</p>
+      <p class="t-body-sm">Batches 1 to 3. Compare with the Portfolio Design System library. States are forced for review; the real ones respond to hover, press and keyboard focus.</p>
       <div class="preview__themes" role="group" aria-label="Preview theme">
         <button type="button" data-set-theme="light">Light</button>
         <button type="button" data-set-theme="dark">Dark</button>
@@ -102,6 +108,24 @@ const stateName = (s?: string) => s ? s[0].toUpperCase() + s.slice(1) : 'Default
     <section><h2 class="t-heading-h4">Expertise Link</h2>
       <div class="row">{[undefined, 'hover', 'focus'].map((st) => <div class="cell"><ExpertiseLink href="#" label="Art/Creative Direction" state={st as any} /><span class="t-caption">{stateName(st)}</span></div>)}</div></section>
 
+    <section><h2 class="t-heading-h4">Chapter Head</h2>
+      <div style="max-inline-size: 387px"><ChapterHead eyebrow="The challenge" title="Outgrowing every starting point" /></div></section>
+
+    <section><h2 class="t-heading-h4">Facts (At a glance)</h2>
+      <Facts facts={[{ label: 'Role', value: 'Art Director at Tribute Media: every design and the system behind it' }, { label: 'Organization', value: 'Tribute Media, then the agency that acquired it' }, { label: 'Scale', value: 'Hundreds of client builds' }, { label: 'Team', value: 'Developers built and maintained it; marketing sold it' }]} /></section>
+
+    <section><h2 class="t-heading-h4">Callout</h2>
+      <div style="max-inline-size: 773px"><Callout label="The real problem" text="Off-the-shelf starting points couldn't keep up with what clients needed." /></div></section>
+
+    <section><h2 class="t-heading-h4">Stat Circle</h2>
+      <div class="row stats"><StatCircle number="50%+" label="profit margin, up from about 18% in nine months" /><StatCircle number="~3" label="months from strategy to launch" color="coral" /><StatCircle number="94" label="down from 115 pages" compact /></div></section>
+
+    <section><h2 class="t-heading-h4">Group Card</h2>
+      <p class="t-caption">Images are placeholders until the image phase. The slider scrolls sideways with a trackpad, touch, or arrow keys once focused.</p>
+      <GroupCard id="gc-preview" eyebrow="Agency website system" title="Building Narwhal" summary="I led the design of Narwhal, a component system that powered hundreds of sites." href="#" action="Read case study">
+        {[1, 2, 3, 4].map((n) => <li><div class="ph">Image {n}</div></li>)}
+      </GroupCard></section>
+
     <section><h2 class="t-heading-h4">Section indicator (Home)</h2>
       <div class="row"><SectionIndicator sections={[{ id: 's1', label: 'Art/Creative Director' }, { id: 's2', label: 'Brand Designer' }, { id: 's3', label: 'UX/UI Designer' }, { id: 's4', label: 'Web Designer' }]} current={1} />
         <SectionIndicator highlight="aqua" sections={[{ id: 's1', label: 'One' }, { id: 's2', label: 'Two' }, { id: 's3', label: 'Three' }, { id: 's4', label: 'Four' }]} current={3} label="Sections (aqua preview)" /></div></section>
@@ -112,6 +136,7 @@ const stateName = (s?: string) => s ? s[0].toUpperCase() + s.slice(1) : 'Default
         {['display-xl','display-lg','heading-h1','heading-h2','heading-h3','heading-h4','body-lg','body-lg-strong','body-md','body-md-strong','body-sm','label-ui','label-eyebrow','label-handwritten','caption'].map((c) => <p class={`t-${c}`}>{c}: The quick brown fox jumps over the lazy dog</p>)}
       </div></section>
   </div>
+  <SiteFooter />
 </Base>
 
 <script>
@@ -130,6 +155,8 @@ const stateName = (s?: string) => s ? s[0].toUpperCase() + s.slice(1) : 'Default
   .stack { display: grid; gap: var(--spacing-4); }
   .stack p { margin: 0; }
   .full-bleed { padding-inline: var(--layout-page-margin); max-inline-size: calc(1200px + 2 * var(--layout-page-margin)); margin-inline: auto; }
+  .stats { gap: var(--spacing-12); }
+  .ph { display: grid; place-items: center; aspect-ratio: 461 / 288.5; border: var(--border-heavy) dashed var(--color-border-default); color: var(--color-text-secondary); }
   .on-dark { background: var(--color-bg-lightbox); padding: var(--spacing-6); color: var(--color-text-on-lightbox); }
   .on-dark .t-caption { color: var(--color-text-on-lightbox); }
 </style>

@@ -1,0 +1,22 @@
+---
+// Library: Facts Item ("At a glance"). A description list: handwritten coral label over a strong value.
+// Four per row on desktop, stacked on mobile.
+interface Fact { label: string; value: string }
+interface Props { facts: Fact[] }
+const { facts } = Astro.props;
+---
+<dl class="facts">
+  {facts.map((f) => (
+    <div class="facts__item">
+      <dt class="t-label-handwritten">{f.label}</dt>
+      <dd class="t-body-md-strong">{f.value}</dd>
+    </div>
+  ))}
+</dl>
+<style>
+  .facts { display: grid; gap: var(--spacing-6); margin: 0; }
+  @media (min-width: 1024px) { .facts { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--spacing-8); } }
+  .facts__item { display: grid; gap: var(--spacing-1); align-content: start; }
+  .facts dt { color: var(--color-text-accent-strong); }
+  .facts dd { margin: 0; color: var(--color-text-primary); }
+</style>

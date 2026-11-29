@@ -1,0 +1,37 @@
+---
+// Library: Stat Circle. 241px circle (193px on mobile) with a double outline ring.
+// Aqua: charcoal number with a cream hard shadow. Coral: page-color number with an ink hard shadow.
+// "compact" uses the smaller numeral when a row has wide values. Screen readers hear number and label together.
+interface Props { number: string; label: string; color?: 'aqua' | 'coral'; compact?: boolean }
+const { number, label, color = 'aqua', compact = false } = Astro.props;
+---
+<p class:list={['stat', `stat--${color}`, { 'stat--compact': compact }]}>
+  <span class="stat__number">{number}</span>
+  <span class="stat__label t-body-sm">{label}</span>
+</p>
+<style>
+  .stat {
+    --size: 193px; --ring: 1.2px;
+    position: relative; display: grid; place-content: center; justify-items: center; gap: 3px;
+    inline-size: var(--size); block-size: var(--size); margin: 0; padding: 0 19px;
+    border-radius: 50%; text-align: center;
+  }
+  @media (min-width: 1024px) { .stat { --size: 241px; --ring: 1.5px; gap: var(--spacing-1); padding: 0 24px; } }
+  .stat::before, .stat::after { content: ''; position: absolute; border-radius: 50%; border: var(--ring) solid var(--stat-ring); pointer-events: none; }
+  .stat::before { inset: calc(-2px - var(--ring)); }
+  .stat::after { inset: calc(-5.5px - var(--ring)); }
+  .stat--aqua { background: var(--color-decorative-aqua); color: var(--color-text-on-aqua); --stat-ring: var(--color-decorative-aqua-outline); }
+  .stat--coral { background: var(--color-decorative-coral); color: var(--color-bg-page); --stat-ring: var(--color-decorative-coral); }
+  .stat__number {
+    font-family: var(--font-funnel-display); font-weight: 700; line-height: 1.1; letter-spacing: -0.015em;
+    font-size: 44.8px;
+  }
+  .stat--compact .stat__number { font-size: 41.6px; }
+  @media (min-width: 1024px) { .stat__number { font-size: 56px; } .stat--compact .stat__number { font-size: 52px; } }
+  .stat--aqua .stat__number { text-shadow: 2.4px 2.4px 0 var(--cream-50); }
+  .stat--coral .stat__number { text-shadow: 2.4px 2.4px 0 var(--charcoal-900); }
+  @media (min-width: 1024px) {
+    .stat--aqua .stat__number { text-shadow: var(--shadow-numeral-shadow-on-aqua); }
+    .stat--coral .stat__number { text-shadow: var(--shadow-numeral-shadow-on-coral); }
+  }
+</style>
