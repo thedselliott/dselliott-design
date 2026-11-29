@@ -1,4 +1,4 @@
-// Runs an axe accessibility scan on every built page, in Light and Dark.
+// Runs an axe accessibility scan on every built page, in Light and Dark, including each lightbox opened.
 // Needs `npm run build` first. Exits non-zero if any violation is found.
 import { createServer } from 'node:http';
 import { readFileSync, existsSync, statSync, readdirSync } from 'node:fs';
@@ -36,11 +36,21 @@ for (const theme of ['light', 'dark']) {
   const page = await context.newPage();
   for (const path of pages) {
     await page.goto(base + path);
-    const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
-    for (const v of violations) {
-      failures++;
-      console.error(`[${theme}] ${path}: ${v.id} (${v.impact}) ${v.help}`);
-      for (const n of v.nodes.slice(0, 5)) console.error(`    ${n.target.join(' ')}`);
+    const report = (where, violations) => {
+      for (const v of violations) {
+        failures++;
+        console.error(`[${theme}] ${where}: ${v.id} (${v.impact}) ${v.help}`);
+        for (const n of v.nodes.slice(0, 5)) console.error(`    ${n.target.join(' ')}`);
+      }
+    };
+    report(path, (await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze()).violations);
+    // Dialogs are hidden until opened, so open each lightbox and scan it too.
+    const lightboxes = await page.$$eval('[data-lightbox-open]', (els) => [...new Set(els.map((e) => e.dataset.lightboxOpen))]);
+    for (const id of lightboxes) {
+      await page.locator(`[data-lightbox-open="${id}"]`).first().click();
+      await page.locator(`#${id}[open]`).waitFor();
+      report(`${path} #${id}`, (await new AxeBuilder({ page }).include(`#${id}`).withTags(['wcag2a', 'wcag2aa']).analyze()).violations);
+      await page.keyboard.press('Escape');
     }
   }
   await context.close();

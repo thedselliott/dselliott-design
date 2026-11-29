@@ -1,5 +1,5 @@
 ---
-// Library: Lightbox (Overlays). A modal dialog over an 85% ink overlay: the enlarged image, a caption
+// Library: Lightbox (Overlays). A modal dialog on a solid ink overlay: the enlarged image, a caption
 // (eyebrow, title, "n / N" counter) and Previous · Close · Next at the bottom. Previous and Next wrap around.
 // Keyboard: the arrow keys page through, Escape closes, Tab stays inside. Clicking the overlay closes it.
 // Focus returns to whatever opened it. Open it from any button with data-lightbox-open="{id}" data-index="{n}".
@@ -109,8 +109,8 @@ const sizes = type === 'gallery' ? '(min-width: 1024px) 760px, calc(100vw - 40px
     margin: 0;
     padding: 0;
     border: 0;
-    /* The 85% ink overlay is the dialog's own background, so contrast checks see what visitors see. */
-    background: color-mix(in srgb, var(--color-bg-lightbox) 85%, transparent);
+    /* Solid, not see-through: the coral eyebrow only meets 4.5:1 on plain ink (Don, 2026-11-29). */
+    background: var(--color-bg-lightbox);
     color: var(--color-text-on-lightbox);
     overflow: hidden;
   }
