@@ -1,0 +1,18 @@
+/* Generated from tokens/tokens.json by scripts/build-tokens.mjs. Do not edit by hand. */
+
+:root {
+  --bg-page: #F9F8F3;
+  --text-primary: #2A2825;
+}
+
+:root[data-theme="dark"] {
+  --bg-page: #2A2825;
+  --text-primary: #F9F8F3;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="system"] {
+    --bg-page: #2A2825;
+    --text-primary: #F9F8F3;
+  }
+}

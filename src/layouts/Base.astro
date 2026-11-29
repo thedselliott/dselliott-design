@@ -1,0 +1,49 @@
+---
+import '@fontsource/lato/400.css';
+import '@fontsource/lato/400-italic.css';
+import '@fontsource/lato/700.css';
+import '@fontsource/lato/900.css';
+import '@fontsource-variable/funnel-display';
+import '@fontsource/nothing-you-could-do';
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="en" data-theme="system" data-motion="playing">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta name="generator" content={Astro.generator} />
+    <!-- Apply saved Display settings before the page draws, so there's no flash of the wrong theme or of motion. -->
+    <script is:inline>
+      (() => {
+        const root = document.documentElement;
+        let theme = 'system', motion = null;
+        try {
+          theme = localStorage.getItem('theme') || 'system';
+          motion = localStorage.getItem('motion');
+        } catch (e) {}
+        root.dataset.theme = theme;
+        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        root.dataset.motion = motion || (reduce ? 'paused' : 'playing');
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+  </body>
+</html>
