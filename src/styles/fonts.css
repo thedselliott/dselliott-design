@@ -1,0 +1,9 @@
+/* Lato 2.015 (LatoLatin web subset) from latofonts.com, SIL Open Font License 1.1 (public/fonts/lato/OFL.txt).
+   Lato 2.0 is used instead of the Google Fonts version because the design uses
+   SemiBold (600) and ExtraBold (800, Lato's "Heavy"), which Google's Lato doesn't include. */
+@font-face { font-family: 'Lato'; src: url('/fonts/lato/LatoLatin-Regular.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Lato'; src: url('/fonts/lato/LatoLatin-Italic.woff2') format('woff2'); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: 'Lato'; src: url('/fonts/lato/LatoLatin-Semibold.woff2') format('woff2'); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Lato'; src: url('/fonts/lato/LatoLatin-Bold.woff2') format('woff2'); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Lato'; src: url('/fonts/lato/LatoLatin-Heavy.woff2') format('woff2'); font-weight: 800; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Lato'; src: url('/fonts/lato/LatoLatin-Black.woff2') format('woff2'); font-weight: 900; font-style: normal; font-display: swap; }
