@@ -22,7 +22,7 @@ export const areas: Area[] = [
   },
   {
     label: 'UX/UI Design', href: '/ux-ui-design/', pages: [
-      { label: 'idaho.gov', href: '/ux-ui-design/idaho-gov/' },
+      { label: 'idaho.gov', href: '/ux-ui-design/idaho-gov-design-system/' },
       { label: 'One system, three state sites', href: '/ux-ui-design/one-system-three-state-sites/' },
       { label: 'Navigation within a thumb’s reach', href: '/ux-ui-design/navigation-within-a-thumbs-reach/' },
     ],
