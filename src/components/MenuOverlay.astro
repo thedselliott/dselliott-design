@@ -1,0 +1,29 @@
+---
+// Site menu (Overlays). The four areas of work as Secondary pill buttons, then email and LinkedIn.
+// On a deeper page, the page itself is listed under its area and shown in the Hover look with
+// aria-current="page", as in the Figma menu variants.
+import Overlay from './Overlay.astro';
+import Button from './Button.astro';
+import SocialLinks from './SocialLinks.astro';
+interface Item { label: string; href: string; current?: boolean }
+interface Props { items: Item[]; id?: string }
+const { items, id = 'site-menu' } = Astro.props;
+---
+<Overlay id={id} label="Menu">
+  <nav class="menu" aria-label="Site">
+    <ul class="menu__items">
+      {items.map((item, i) => (
+        <li><Button href={item.href} label={item.label} variant="secondary" state={item.current ? 'hover' : undefined} aria-current={item.current ? 'page' : undefined} autofocus={i === 0} /></li>
+      ))}
+    </ul>
+    <SocialLinks class="menu__social" />
+  </nav>
+</Overlay>
+
+<style>
+  .menu { display: grid; justify-items: center; gap: var(--spacing-12); }
+  /* Every item takes the width of the longest label (at least 197px, as in Figma). */
+  .menu__items { display: grid; gap: var(--spacing-4); margin: 0; padding: 0; list-style: none; inline-size: max-content; min-inline-size: 197px; }
+  .menu__items :global(.button) { inline-size: 100%; white-space: nowrap; }
+  .menu :global(.menu__social) { --social-gap: var(--spacing-6); }
+</style>

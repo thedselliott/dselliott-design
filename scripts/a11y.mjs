@@ -1,4 +1,4 @@
-// Runs an axe accessibility scan on every built page, in Light and Dark, including each lightbox opened.
+// Runs an axe accessibility scan on every built page, in Light and Dark, including each lightbox and overlay opened.
 // Needs `npm run build` first. Exits non-zero if any violation is found.
 import { createServer } from 'node:http';
 import { readFileSync, existsSync, statSync, readdirSync } from 'node:fs';
@@ -44,11 +44,12 @@ for (const theme of ['light', 'dark']) {
       }
     };
     report(path, (await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze()).violations);
-    // Dialogs are hidden until opened, so open each lightbox and scan it too.
-    const lightboxes = await page.$$eval('[data-lightbox-open]', (els) => [...new Set(els.map((e) => e.dataset.lightboxOpen))]);
-    for (const id of lightboxes) {
-      await page.locator(`[data-lightbox-open="${id}"]`).first().click();
+    // Dialogs are hidden until opened, so open each lightbox and overlay and scan it too.
+    const dialogs = await page.$$eval('[data-lightbox-open], [data-overlay-open]', (els) => [...new Set(els.map((e) => e.dataset.lightboxOpen || e.dataset.overlayOpen))]);
+    for (const id of dialogs) {
+      await page.locator(`[data-lightbox-open="${id}"], [data-overlay-open="${id}"]`).first().click();
       await page.locator(`#${id}[open]`).waitFor();
+      await page.waitForTimeout(400); // let the 300ms fade-in finish, or contrast is measured mid-fade
       report(`${path} #${id}`, (await new AxeBuilder({ page }).include(`#${id}`).withTags(['wcag2a', 'wcag2aa']).analyze()).violations);
       await page.keyboard.press('Escape');
     }

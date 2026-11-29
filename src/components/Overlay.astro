@@ -1,0 +1,93 @@
+---
+// Full-screen overlay shared by the menu and Display settings: page-colored background with halftone glows
+// at the edges (coral left, aqua right), the logo at the top (links home), a close button at the bottom
+// where the menu button sits, so the button seems to turn into ×. A modal dialog: focus stays inside,
+// Escape or a click on the background closes it, and focus returns to the button that opened it.
+// Opens with a 300ms fade. Open it from any button with data-overlay-open="{id}".
+import Logo from './Logo.astro';
+import IconButton from './IconButton.astro';
+interface Props { id: string; label: string }
+const { id, label } = Astro.props;
+---
+<dialog class="overlay" id={id} aria-label={label} data-overlay>
+  <span class="overlay__glow overlay__glow--left" aria-hidden="true"></span>
+  <span class="overlay__glow overlay__glow--right" aria-hidden="true"></span>
+  <a class="overlay__logo" href="/" aria-label="Home"><Logo /></a>
+  <div class="overlay__body"><slot /></div>
+  <IconButton class="overlay__close" icon="close" label="Close" data-overlay-close />
+</dialog>
+
+<script>
+  const w = window as Window & { __overlay?: boolean };
+  if (!w.__overlay) {
+    w.__overlay = true;
+    let opener: HTMLElement | null = null;
+    document.addEventListener('click', (e) => {
+      const target = e.target as HTMLElement;
+      const trigger = target.closest<HTMLElement>('[data-overlay-open]');
+      if (trigger) {
+        const dialog = document.getElementById(trigger.dataset.overlayOpen!) as HTMLDialogElement | null;
+        if (!dialog) return;
+        opener = trigger;
+        trigger.setAttribute('aria-expanded', 'true');
+        dialog.showModal();
+        return;
+      }
+      const dialog = target.closest<HTMLDialogElement>('dialog[data-overlay]');
+      if (!dialog) return;
+      // The close button, or a click on the background itself (not on the content).
+      if (target.closest('[data-overlay-close]') || target === dialog) dialog.close();
+    });
+    document.addEventListener('close', (e) => {
+      const dialog = e.target as HTMLElement;
+      if (!dialog.matches?.('dialog[data-overlay]')) return;
+      opener?.setAttribute('aria-expanded', 'false');
+      opener?.focus();
+      opener = null;
+    }, true);
+  }
+</script>
+
+<style>
+  .overlay {
+    position: fixed;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    max-inline-size: none;
+    max-block-size: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: var(--color-bg-page);
+    color: var(--color-text-primary);
+    overflow: auto;
+    opacity: 0;
+    transition: opacity 300ms ease-out, overlay 300ms ease-out allow-discrete, display 300ms ease-out allow-discrete;
+  }
+  .overlay[open] { opacity: 1; display: grid; grid-template-rows: auto 1fr auto; justify-items: center; }
+  @starting-style { .overlay[open] { opacity: 0; } }
+  .overlay::backdrop { background: transparent; }
+  :global(html:has(dialog[data-overlay][open])) { overflow: hidden; }
+
+  /* Halftone glows: dot patterns from the Figma overlay, colored by tokens through a mask. */
+  .overlay__glow {
+    position: fixed;
+    inset-block: 0;
+    inline-size: clamp(113px, 23.5vw, 338px);
+    pointer-events: none;
+    -webkit-mask: var(--glow) center / 100% 100% no-repeat;
+    mask: var(--glow) center / 100% 100% no-repeat;
+  }
+  .overlay__glow--left { inset-inline-start: 0; --glow: url('/images/overlay/glow-left.webp'); background: var(--color-decorative-coral); opacity: 0.15; }
+  .overlay__glow--right { inset-inline-end: 0; --glow: url('/images/overlay/glow-right.webp'); background: var(--color-decorative-aqua); opacity: 0.3; }
+
+  .overlay__logo { position: relative; display: block; margin-block-start: 64px; line-height: 0; }
+  .overlay__logo :global(svg) { inline-size: 48px; block-size: 48px; }
+  .overlay__body { position: relative; align-self: center; inline-size: min(100% - 48px, 560px); padding-block: var(--spacing-12); }
+  .overlay :global(.overlay__close) { position: relative; margin-block-end: 24px; }
+  @media (min-width: 1024px) {
+    .overlay__logo { margin-block-start: 24px; }
+    .overlay__logo :global(svg) { inline-size: 56px; block-size: 56px; }
+  }
+</style>

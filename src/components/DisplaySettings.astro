@@ -1,0 +1,75 @@
+---
+// Display settings (Overlays): Pause animations and Theme. Choices are saved in this browser and applied
+// before the page draws on the next visit (see Base.astro). Pause animations defaults to on when the
+// device asks for reduced motion.
+import Overlay from './Overlay.astro';
+import Switch from './Switch.astro';
+import ThemeOption from './ThemeOption.astro';
+interface Props { id?: string }
+const { id = 'display-settings' } = Astro.props;
+---
+<Overlay id={id} label="Display settings">
+  <section class="settings" aria-labelledby={`${id}-title`}>
+    <h2 class="settings__title t-label-handwritten" id={`${id}-title`}>Display settings</h2>
+    <div class="settings__row settings__row--pause">
+      <div class="settings__text">
+        <p class="t-body-lg-strong">Pause animations</p>
+        <p class="t-body-md settings__hint" id={`${id}-pause-hint`}>Stops the moving ticker, orbit, slideshows and cursor effects everywhere on the site.</p>
+      </div>
+      <Switch id={`${id}-pause`} label="Pause animations" describedBy={`${id}-pause-hint`} autofocus />
+    </div>
+    <hr class="settings__rule" />
+    <div class="settings__row settings__row--theme">
+      <div class="settings__text">
+        <p class="t-body-lg-strong" id={`${id}-theme-label`}>Theme</p>
+        <p class="t-body-md settings__hint" id={`${id}-theme-hint`}>Match system follows your device setting.</p>
+      </div>
+      <div class="settings__options" role="radiogroup" aria-labelledby={`${id}-theme-label`} aria-describedby={`${id}-theme-hint`}>
+        <ThemeOption name={`${id}-theme`} value="light" label="Light" />
+        <ThemeOption name={`${id}-theme`} value="dark" label="Dark" />
+        <ThemeOption name={`${id}-theme`} value="system" label="Match system" checked />
+      </div>
+    </div>
+  </section>
+</Overlay>
+
+<script>
+  const root = document.documentElement;
+  const save = (key: string, value: string) => { try { localStorage.setItem(key, value); } catch (e) {} };
+  document.querySelectorAll<HTMLElement>('.settings').forEach((settings) => {
+    const pause = settings.querySelector<HTMLButtonElement>('[role="switch"]')!;
+    const radios = [...settings.querySelectorAll<HTMLInputElement>('input[type="radio"]')];
+    // Reflect what's in effect now (saved choice, or the device's reduced-motion setting).
+    pause.setAttribute('aria-checked', String(root.dataset.motion === 'paused'));
+    radios.forEach((r) => { r.checked = r.value === (root.dataset.theme || 'system'); });
+    pause.addEventListener('switch-change', (e) => {
+      const paused = (e as CustomEvent<{ checked: boolean }>).detail.checked;
+      root.dataset.motion = paused ? 'paused' : 'playing';
+      save('motion', root.dataset.motion);
+    });
+    radios.forEach((r) => r.addEventListener('change', () => {
+      root.dataset.theme = r.value;
+      save('theme', r.value);
+    }));
+  });
+</script>
+
+<style>
+  .settings { display: grid; gap: var(--spacing-6); }
+  .settings p { margin: 0; }
+  .settings__title { margin: 0; color: var(--color-text-accent-strong); }
+  .settings__row { display: flex; gap: var(--spacing-4); }
+  .settings__row--pause { align-items: center; justify-content: space-between; }
+  .settings__row--theme { flex-direction: column; gap: 14px; }
+  .settings__text { display: grid; gap: 6px; flex: 1 1 auto; }
+  .settings__rule { margin: 0; border: 0; border-block-start: 1px solid var(--color-border-strong); }
+  .settings__hint { color: var(--color-text-secondary); }
+  .settings__options { display: flex; flex-wrap: wrap; gap: var(--spacing-2); }
+  .settings__row :global(.switch) { flex: none; }
+  @media (min-width: 1024px) {
+    .settings { gap: 28px; }
+    .settings__row { gap: var(--spacing-6); }
+    .settings__row--theme { flex-direction: row; align-items: center; justify-content: space-between; }
+    .settings__options { flex: none; flex-wrap: nowrap; }
+  }
+</style>
