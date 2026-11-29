@@ -161,11 +161,13 @@ const sides = [-1, 1] as const;
   .hero-orbit__spin { transform-origin: 331px 331px; animation: hero-orbit-spin 40s linear infinite; }
   @keyframes hero-orbit-spin { to { transform: rotate(-360deg); } }
   .hero-orbit__text { font-family: var(--font-funnel-display); font-weight: 600; font-size: 27.6px; letter-spacing: -0.048em; white-space: pre; }
-  .hero-orbit__label { fill: var(--color-decorative-ink); animation: 40s linear infinite both; }
-  .hero-orbit__label--0 { animation-name: hero-orbit-lit-0; }
-  .hero-orbit__label--1 { animation-name: hero-orbit-lit-1; }
-  .hero-orbit__label--2 { animation-name: hero-orbit-lit-2; }
-  .hero-orbit__label--3 { animation-name: hero-orbit-lit-3; }
+  /* Each label gets the complete animation in one declaration (a name set separately from the timing was
+     dropped in the build, leaving a 0s animation that never lit). The per-label delay is inline. */
+  .hero-orbit__label { fill: var(--color-decorative-ink); }
+  .hero-orbit__label--0 { animation: hero-orbit-lit-0 40s linear infinite both; }
+  .hero-orbit__label--1 { animation: hero-orbit-lit-1 40s linear infinite both; }
+  .hero-orbit__label--2 { animation: hero-orbit-lit-2 40s linear infinite both; }
+  .hero-orbit__label--3 { animation: hero-orbit-lit-3 40s linear infinite both; }
   .hero-orbit__sep { fill: var(--color-decorative-ink); }
   .hero-orbit__hit { fill: none; stroke: transparent; stroke-width: 44px; pointer-events: stroke; }
   .hero-orbit__focus { fill: none; stroke: transparent; stroke-width: 2px; stroke-linecap: round; }
