@@ -1,12 +1,12 @@
 ---
-// Library: Grid Tile (collection pages). Image, coral "client · year" slug and an H4 title. At rest the image is
-// the misregistered version; hover or keyboard focus snaps it into register. The title is a button that opens
+// Library: Grid Tile (collection pages). Image, optional coral "client · year" slug and an H4 title. At rest the
+// image is clean; hover or keyboard focus swaps in the misregistered version, as the Figma layers do. The title is a button that opens
 // the collection's lightbox at this tile, and its click area covers the whole tile.
 // Aspect "original" keeps the image's own shape (Websites). "square-plain" puts it on a 1:1 plate (Logos, Print).
 import type { ImageMetadata } from 'astro';
 import Photo from './Photo.astro';
 interface Props {
-  src: ImageMetadata; hoverSrc?: ImageMetadata; alt: string; slug: string; title: string;
+  src: ImageMetadata; hoverSrc?: ImageMetadata; alt: string; slug?: string; title: string;
   aspect?: 'original' | 'square-plain'; lightbox: string; index: number; headingLevel?: 2 | 3 | 4;
   sizes?: string; state?: 'hover' | 'focus';
 }
@@ -19,7 +19,7 @@ const H = `h${headingLevel}` as "h2" | "h3" | "h4";
     {hoverSrc && <Photo src={hoverSrc} alt="" sizes={sizes} class="grid-tile__hover" />}
   </div>
   <div class="grid-tile__caption">
-    <p class="grid-tile__slug t-label-eyebrow">{slug}</p>
+    {slug && <p class="grid-tile__slug t-label-eyebrow">{slug}</p>}
     <H class="grid-tile__title t-heading-h4">
       <button type="button" class="grid-tile__open" aria-haspopup="dialog" data-lightbox-open={lightbox} data-index={index}>{title}</button>
     </H>

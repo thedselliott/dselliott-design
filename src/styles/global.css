@@ -90,3 +90,16 @@ a { color: inherit; text-underline-offset: 0.15em; }
   33.33% { background-position: 0 1px; } 41.67% { background-position: -2px 2px; } 50% { background-position: 1px -1px; } 58.33% { background-position: 2px 1px; }
   66.67% { background-position: -1px 1px; } 75% { background-position: -1px 2px; } 83.33% { background-position: 1px 0; } 91.67% { background-position: -2px -1px; }
 }
+
+/* Page titles (group, collection and case study pages): Display/LG on mobile, Display/XL on desktop, as in
+   the Figma frames. Built from the text-style variables in tokens.css. */
+.t-page-title {
+  font-family: var(--text-display-lg-family); font-weight: var(--text-display-lg-weight);
+  font-size: var(--text-display-lg-size); line-height: var(--text-display-lg-line-height); letter-spacing: var(--text-display-lg-letter-spacing);
+}
+@media (min-width: 1024px) {
+  .t-page-title {
+    font-family: var(--text-display-xl-family); font-weight: var(--text-display-xl-weight);
+    font-size: var(--text-display-xl-size); line-height: var(--text-display-xl-line-height); letter-spacing: var(--text-display-xl-letter-spacing);
+  }
+}

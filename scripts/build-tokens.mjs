@@ -72,6 +72,12 @@ const classes = [];
 for (const [name, s] of Object.entries(t.textStyles)) {
   const lh = s.lineHeight.unit === 'AUTO' ? 'normal' : s.lineHeight.unit === 'PERCENT' ? `${+(s.lineHeight.value / 100).toFixed(3)}` : `${s.lineHeight.value}px`;
   const ls = s.letterSpacing.unit === 'PERCENT' ? (s.letterSpacing.value ? `${+(s.letterSpacing.value / 100).toFixed(4)}em` : 'normal') : `${s.letterSpacing.value}px`;
+  // Each text style as variables too, so a responsive style can switch between them (e.g. page titles).
+  const v = `--text-${cssName(name).slice(2)}`;
+  lines.root.push(
+    `${v}-family: var(--font-${cssName(s.fontFamily).slice(2)});`, `${v}-weight: ${WEIGHT[s.fontStyle] ?? 400};`,
+    `${v}-size: ${+s.fontSize.toFixed(2)}px;`, `${v}-line-height: ${lh};`, `${v}-letter-spacing: ${ls};`,
+  );
   classes.push(block(`.t-${cssName(name).slice(2)}`, [
     `font-family: var(--font-${cssName(s.fontFamily).slice(2)});`,
     `font-weight: ${WEIGHT[s.fontStyle] ?? 400};`,
