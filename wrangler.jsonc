@@ -3,6 +3,10 @@
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "dselliott-design",
   "compatibility_date": "2026-11-01",
+  // Temporary address until dselliott.design is attached at launch.
+  "workers_dev": true,
+  // A preview link for every branch and pull request.
+  "preview_urls": true,
   "assets": {
     "directory": "./dist",
     "not_found_handling": "404-page"
