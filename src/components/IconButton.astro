@@ -1,12 +1,13 @@
 ---
-// Library: Menu Button (Menu, Close, Accessibility) and Back to Top. 44px circle, Secondary style.
+// Library: Menu Button (Menu, Close, Accessibility), Back to Top and Lightbox Arrow. 44px circle, Secondary style.
+// Tone "lightbox" is the cream disc with a charcoal icon used on the dark lightbox.
 // Hover and keyboard focus split into coral/aqua ghosts; press pulls them in and grows 3%.
 import Icon from './Icon.astro';
-interface Props { icon: 'menu' | 'close' | 'accessibility' | 'arrow-up'; label: string; href?: string; state?: 'hover' | 'pressed' | 'focus'; [attr: string]: unknown }
-const { icon, label, href, state, class: cls, ...rest } = Astro.props;
+interface Props { icon: 'menu' | 'close' | 'accessibility' | 'arrow-up' | 'chevron-left' | 'chevron-right'; label: string; href?: string; tone?: 'page' | 'lightbox'; state?: 'hover' | 'pressed' | 'focus'; [attr: string]: unknown }
+const { icon, label, href, tone = 'page', state, class: cls, ...rest } = Astro.props;
 const Tag = href ? 'a' : 'button';
 ---
-<Tag class:list={['icon-button', cls]} href={href} type={href ? undefined : 'button'} aria-label={label} data-state={state} {...rest}>
+<Tag class:list={['icon-button', tone === 'lightbox' && 'icon-button--lightbox', cls]} href={href} type={href ? undefined : 'button'} aria-label={label} data-state={state} {...rest}>
   <Icon name={icon} />
 </Tag>
 
@@ -34,4 +35,6 @@ const Tag = href ? 'a' : 'button';
     transform: scale(var(--scale-press));
   }
   .icon-button[data-state='focus'] { outline: var(--border-heavy) solid var(--color-text-primary); outline-offset: 3px; }
+  .icon-button--lightbox { border-color: var(--color-text-on-lightbox); background: var(--color-text-on-lightbox); color: var(--color-bg-lightbox); }
+  .icon-button--lightbox:focus-visible, .icon-button--lightbox[data-state='focus'] { outline-color: var(--color-text-on-lightbox); }
 </style>

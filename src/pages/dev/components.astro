@@ -22,6 +22,24 @@ import Callout from '../../components/Callout.astro';
 import StatCircle from '../../components/StatCircle.astro';
 import GroupCard from '../../components/GroupCard.astro';
 import SiteFooter from '../../components/SiteFooter.astro';
+import Loader from '../../components/Loader.astro';
+import CropMarkImage from '../../components/CropMarkImage.astro';
+import CropSlideshow from '../../components/CropSlideshow.astro';
+import HoverImage from '../../components/HoverImage.astro';
+import GridTile from '../../components/GridTile.astro';
+import Lightbox from '../../components/Lightbox.astro';
+import wide1 from '../../assets/dev/wide-1.png';
+import wide2 from '../../assets/dev/wide-2.png';
+import wide3 from '../../assets/dev/wide-3.png';
+import wide1Alt from '../../assets/dev/wide-1-alt.png';
+import site1 from '../../assets/dev/site-1.png';
+import site1Alt from '../../assets/dev/site-1-alt.png';
+import site2 from '../../assets/dev/site-2.png';
+import site2Alt from '../../assets/dev/site-2-alt.png';
+import logo1 from '../../assets/dev/logo-1.png';
+import logo1Alt from '../../assets/dev/logo-1-alt.png';
+import logo2 from '../../assets/dev/logo-2.png';
+import logo2Alt from '../../assets/dev/logo-2-alt.png';
 const roles = [
   { label: 'Art/Creative Director', href: '#' },
   { label: 'UX/UI Designer', href: '#' },
@@ -33,6 +51,14 @@ const contents = [
   { title: 'Style Guides & Brand Boards', meta: 'Collection', href: '#' },
   { title: 'Tribute Media', meta: 'Case study', href: '#' },
 ];
+const tiles = [
+  { src: site1, hoverSrc: site1Alt, alt: 'Placeholder website on a laptop and phone', slug: 'Client name · 2024', title: 'Website one' },
+  { src: site2, hoverSrc: site2Alt, alt: 'Placeholder website on a laptop', slug: 'Client name · 2022', title: 'Website two' },
+];
+const logos = [
+  { src: logo1, hoverSrc: logo1Alt, alt: 'Placeholder logo', slug: 'Client name · 2019', title: 'Logo one' },
+  { src: logo2, hoverSrc: logo2Alt, alt: 'Placeholder mark', slug: 'Client name · 2021', title: 'Logo two' },
+];
 const states = [undefined, 'hover', 'pressed', 'focus'] as const;
 const stateName = (s?: string) => s ? s[0].toUpperCase() + s.slice(1) : 'Default';
 ---
@@ -40,7 +66,7 @@ const stateName = (s?: string) => s ? s[0].toUpperCase() + s.slice(1) : 'Default
   <div class="preview">
     <header class="preview__bar">
       <h1 class="t-heading-h2">Components</h1>
-      <p class="t-body-sm">Batches 1 to 3. Compare with the Portfolio Design System library. States are forced for review; the real ones respond to hover, press and keyboard focus.</p>
+      <p class="t-body-sm">Batches 1 to 4. Compare with the Portfolio Design System library. States are forced for review; the real ones respond to hover, press and keyboard focus.</p>
       <div class="preview__themes" role="group" aria-label="Preview theme">
         <button type="button" data-set-theme="light">Light</button>
         <button type="button" data-set-theme="dark">Dark</button>
@@ -126,6 +152,37 @@ const stateName = (s?: string) => s ? s[0].toUpperCase() + s.slice(1) : 'Default
         {[1, 2, 3, 4].map((n) => <li><div class="ph">Image {n}</div></li>)}
       </GroupCard></section>
 
+
+    <section><h2 class="t-heading-h4">Loader</h2>
+      <p class="t-caption">Appears after 300ms. With Pause animations on, it shows the still starburst.</p>
+      <div class="row"><Loader /></div></section>
+
+    <section><h2 class="t-heading-h4">Crop-mark Image</h2>
+      <p class="t-caption">Images on this page are placeholders until the image phase.</p>
+      <div style="max-inline-size: 773px"><CropMarkImage src={wide1} alt="Placeholder artwork, coral and aqua circles" caption="Optional caption under a case study image." /></div></section>
+
+    <section><h2 class="t-heading-h4">Crop-mark slideshow (case study hero)</h2>
+      <div style="max-inline-size: 580px"><CropSlideshow label="Project images" images={[{ src: wide1, alt: 'Placeholder artwork one' }, { src: wide2, alt: 'Placeholder artwork two' }, { src: wide3, alt: 'Placeholder artwork three' }]} /></div></section>
+
+    <section><h2 class="t-heading-h4">Hover Image (group pages)</h2>
+      <div class="row tiles">{[undefined, 'hover', 'focus'].map((st) => <div class="cell"><HoverImage src={wide1Alt} hoverSrc={wide1} alt="Placeholder artwork" href="#" state={st as any} /><span class="t-caption">{stateName(st)}</span></div>)}</div></section>
+
+    <section><h2 class="t-heading-h4">Grid Tile and Lightbox (collection)</h2>
+      <p class="t-caption">Click a tile to open the lightbox. Arrow keys page through, Escape closes.</p>
+      <div class="grid">
+        {tiles.map((t, i) => <GridTile {...t} src={t.hoverSrc} hoverSrc={t.src} lightbox="lb-sites" index={i} />)}
+        <GridTile {...tiles[0]} src={tiles[0].hoverSrc} hoverSrc={tiles[0].src} title="Website one (focus)" lightbox="lb-sites" index={0} state="focus" />
+      </div>
+      <div class="grid">
+        {logos.map((t, i) => <GridTile {...t} src={t.hoverSrc} hoverSrc={t.src} aspect="square-plain" lightbox="lb-logos" index={i} />)}
+        <GridTile {...logos[0]} src={logos[0].hoverSrc} hoverSrc={logos[0].src} aspect="square-plain" title="Logo one (hover)" lightbox="lb-logos" index={0} state="hover" />
+      </div>
+      <Lightbox id="lb-sites" label="Websites" type="collection" items={tiles.map((t) => ({ src: t.src, alt: t.alt, title: t.title, eyebrow: t.slug, link: { href: '#', label: 'Read the case study' } }))} />
+      <Lightbox id="lb-logos" label="Logos" type="collection" items={logos.map((t) => ({ src: t.src, alt: t.alt, title: t.title, eyebrow: t.slug }))} />
+      <p><button type="button" class="t-body-md" data-lightbox-open="lb-gallery" data-index="0">Open a gallery lightbox (case study)</button></p>
+      <Lightbox id="lb-gallery" label="Project gallery" items={[{ src: wide1, alt: 'Placeholder artwork one', title: 'Project title', eyebrow: 'Design system extension' }, { src: wide2, alt: 'Placeholder artwork two', title: 'Project title' }, { src: wide3, alt: 'Placeholder artwork three', title: 'Project title' }]} />
+    </section>
+
     <section><h2 class="t-heading-h4">Section indicator (Home)</h2>
       <div class="row"><SectionIndicator sections={[{ id: 's1', label: 'Art/Creative Director' }, { id: 's2', label: 'Brand Designer' }, { id: 's3', label: 'UX/UI Designer' }, { id: 's4', label: 'Web Designer' }]} current={1} />
         <SectionIndicator highlight="aqua" sections={[{ id: 's1', label: 'One' }, { id: 's2', label: 'Two' }, { id: 's3', label: 'Three' }, { id: 's4', label: 'Four' }]} current={3} label="Sections (aqua preview)" /></div></section>
@@ -156,6 +213,8 @@ const stateName = (s?: string) => s ? s[0].toUpperCase() + s.slice(1) : 'Default
   .stack p { margin: 0; }
   .full-bleed { padding-inline: var(--layout-page-margin); max-inline-size: calc(1200px + 2 * var(--layout-page-margin)); margin-inline: auto; }
   .stats { gap: var(--spacing-12); }
+  .tiles .cell { inline-size: min(100%, 300px); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: var(--spacing-8); }
   .ph { display: grid; place-items: center; aspect-ratio: 461 / 288.5; border: var(--border-heavy) dashed var(--color-border-default); color: var(--color-text-secondary); }
   .on-dark { background: var(--color-bg-lightbox); padding: var(--spacing-6); color: var(--color-text-on-lightbox); }
   .on-dark .t-caption { color: var(--color-text-on-lightbox); }

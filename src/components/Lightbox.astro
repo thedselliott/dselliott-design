@@ -1,0 +1,144 @@
+---
+// Library: Lightbox (Overlays). A modal dialog over an 85% ink overlay: the enlarged image, a caption
+// (eyebrow, title, "n / N" counter) and Previous · Close · Next at the bottom. Previous and Next wrap around.
+// Keyboard: the arrow keys page through, Escape closes, Tab stays inside. Clicking the overlay closes it.
+// Focus returns to whatever opened it. Open it from any button with data-lightbox-open="{id}" data-index="{n}".
+// Type "gallery" is a 4:3 stage (case studies); "collection" is a 1:1 proof plate (Logos, Print, Websites).
+import type { ImageMetadata } from 'astro';
+import Photo from './Photo.astro';
+import IconButton from './IconButton.astro';
+import ArrowLink from './ArrowLink.astro';
+interface Item { src: ImageMetadata; alt: string; title: string; eyebrow?: string; link?: { href: string; label: string } }
+interface Props { id: string; label: string; items: Item[]; type?: 'gallery' | 'collection' }
+const { id, label, items, type = 'gallery' } = Astro.props;
+const sizes = type === 'gallery' ? '(min-width: 1024px) 760px, calc(100vw - 40px)' : '(min-width: 1024px) 632px, calc(100vw - 40px)';
+---
+<dialog class={`lightbox lightbox--${type} on-lightbox`} id={id} aria-label={label} data-lightbox>
+  <ul class="lightbox__slides">
+    {items.map((item, i) => (
+      <li class:list={['lightbox__slide', item.link && 'has-link']} hidden={i !== 0}>
+        <figure class="lightbox__figure">
+          <div class="lightbox__stage"><Photo src={item.src} alt={item.alt} sizes={sizes} /></div>
+          <figcaption class="lightbox__caption">
+            <div class="lightbox__text">
+              {item.eyebrow && <p class="lightbox__eyebrow t-label-eyebrow">{item.eyebrow}</p>}
+              <h2 class="lightbox__title t-heading-lightbox">{item.title}</h2>
+              {item.link && <ArrowLink href={item.link.href} label={item.link.label} tone="paper" />}
+            </div>
+            <p class="lightbox__counter t-label-counter"><span aria-hidden="true">{i + 1} / {items.length}</span><span class="visually-hidden">Image {i + 1} of {items.length}</span></p>
+          </figcaption>
+        </figure>
+      </li>
+    ))}
+  </ul>
+  <div class="lightbox__controls">
+    <IconButton icon="chevron-left" label="Previous image" tone="lightbox" data-lightbox-step="-1" />
+    <IconButton icon="close" label="Close" tone="lightbox" data-lightbox-close autofocus />
+    <IconButton icon="chevron-right" label="Next image" tone="lightbox" data-lightbox-step="1" />
+  </div>
+  <p class="visually-hidden" aria-live="polite" data-lightbox-status></p>
+</dialog>
+
+<script>
+  // One listener per page, however many lightboxes it has.
+  const w = window as Window & { __lightbox?: boolean };
+  if (!w.__lightbox) {
+    w.__lightbox = true;
+    let opener: HTMLElement | null = null;
+
+    const show = (dialog: HTMLDialogElement, index: number, announce: boolean) => {
+      const slides = [...dialog.querySelectorAll<HTMLLIElement>('.lightbox__slide')];
+      const n = slides.length;
+      const current = ((index % n) + n) % n;
+      slides.forEach((s, i) => { s.hidden = i !== current; });
+      dialog.dataset.index = String(current);
+      // Start loading the neighbours so paging feels instant.
+      [current - 1, current + 1].forEach((i) => slides[(i + n) % n].querySelector('img')?.setAttribute('loading', 'eager'));
+      const status = dialog.querySelector('[data-lightbox-status]');
+      if (status && announce) status.textContent = `Image ${current + 1} of ${n}: ${slides[current].querySelector('h2')?.textContent ?? ''}`;
+    };
+
+    document.addEventListener('click', (e) => {
+      const target = e.target as HTMLElement;
+      const trigger = target.closest<HTMLElement>('[data-lightbox-open]');
+      if (trigger) {
+        const dialog = document.getElementById(trigger.dataset.lightboxOpen!) as HTMLDialogElement | null;
+        if (!dialog) return;
+        opener = trigger;
+        show(dialog, Number(trigger.dataset.index ?? 0), false);
+        dialog.showModal();
+        return;
+      }
+      const dialog = target.closest<HTMLDialogElement>('dialog[data-lightbox]');
+      if (!dialog) return;
+      const step = target.closest<HTMLElement>('[data-lightbox-step]');
+      if (step) { show(dialog, Number(dialog.dataset.index) + Number(step.dataset.lightboxStep), true); return; }
+      // The close button, or anywhere on the overlay that isn't the image, caption or a control.
+      if (target.closest('[data-lightbox-close]') || !target.closest('img, figcaption, .lightbox__controls')) dialog.close();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      const dialog = document.querySelector<HTMLDialogElement>('dialog[data-lightbox][open]');
+      if (!dialog || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
+      e.preventDefault();
+      show(dialog, Number(dialog.dataset.index) + (e.key === 'ArrowRight' ? 1 : -1), true);
+    });
+
+    document.addEventListener('close', (e) => {
+      const dialog = e.target as HTMLElement;
+      if (!dialog.matches?.('dialog[data-lightbox]')) return;
+      const status = dialog.querySelector('[data-lightbox-status]');
+      if (status) status.textContent = '';
+      opener?.focus();
+      opener = null;
+    }, true);
+  }
+</script>
+
+<style>
+  .lightbox {
+    --stage-max: 760px;
+    --stage-ratio: 4 / 3;
+    --stage-top: 48px;
+    position: fixed;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    max-inline-size: none;
+    max-block-size: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    /* The 85% ink overlay is the dialog's own background, so contrast checks see what visitors see. */
+    background: color-mix(in srgb, var(--color-bg-lightbox) 85%, transparent);
+    color: var(--color-text-on-lightbox);
+    overflow: hidden;
+  }
+  .lightbox--collection { --stage-max: 632px; --stage-ratio: 1; --stage-top: 64px; }
+  .lightbox[open] { display: grid; grid-template-rows: minmax(0, 1fr) auto; }
+  .lightbox::backdrop { background: transparent; }
+  :global(html:has(dialog[data-lightbox][open])) { overflow: hidden; }
+
+  .lightbox__slides { margin: 0; padding: 20px 20px 0; list-style: none; display: grid; align-content: center; overflow: auto; }
+  .lightbox__slide[hidden] { display: none; }
+  .lightbox__slide.has-link { --link-room: 44px; }
+  .lightbox__figure { margin: 0 auto; display: grid; gap: var(--spacing-6); inline-size: min(100%, var(--stage-max)); }
+  /* The stage keeps its 4:3 or 1:1 shape and shrinks to fit short screens, leaving room for caption and controls. */
+  .lightbox__stage {
+    justify-self: center;
+    inline-size: min(100%, calc((100dvh - var(--stage-top) - 236px - var(--link-room, 0px)) * var(--stage-ratio)));
+    aspect-ratio: var(--stage-ratio);
+  }
+  .lightbox--collection .lightbox__stage { background: var(--color-bg-proof); }
+  .lightbox__stage :global(img) { inline-size: 100%; block-size: 100%; object-fit: contain; }
+  .lightbox__caption { display: flex; justify-content: space-between; align-items: start; gap: var(--spacing-6); }
+  .lightbox__text { display: grid; gap: var(--spacing-1); justify-items: start; }
+  .lightbox__text :global(.arrow-link) { margin-block-start: var(--spacing-2); }
+  .lightbox__eyebrow { margin: 0; color: var(--color-text-accent-on-dark); }
+  .lightbox__title { margin: 0; }
+  .lightbox__counter { margin: 16px 0 0; flex: none; opacity: 0.7; }
+  .lightbox__controls { display: flex; justify-content: center; gap: var(--spacing-6); padding: var(--spacing-6) 20px; }
+  @media (min-width: 1024px) {
+    .lightbox__slides { padding-block-start: var(--stage-top); align-content: start; }
+  }
+</style>

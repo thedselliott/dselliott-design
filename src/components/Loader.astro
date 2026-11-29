@@ -1,0 +1,56 @@
+---
+// Library: Loader (Accents). Animated Starburst, 96px. 32 rays per layer: ink, then coral, then aqua each sweep
+// clockwise, one ray every 40ms, each held about 1.24s; the loop is 7.68s. It appears only after 300ms of waiting,
+// so quick loads never flash it. Screen readers hear "Loading"; the animation itself is hidden from them.
+// When animations are paused, it shows the still ink starburst.
+interface Props { label?: string }
+const { label = 'Loading' } = Astro.props;
+const rays = [
+  'M48 43.0769L46.4615 0H49.5385L48 43.0769Z', 'M59.3792 1.34312L49.0126 43.1821L56.3678 0.7097L59.3792 1.34312Z',
+  'M67.5028 4.11355L49.854 43.4393L64.653 2.9549L67.5028 4.11355Z', 'M75.6406 8.72711L50.7031 43.8852L73.0683 7.0372L75.6406 8.72711Z',
+  'M83.029 15.1466L51.4814 44.5186L80.8536 12.9711L83.029 15.1466Z', 'M89.0505 23.0757L52.1244 45.3113L87.3705 20.4982L89.0505 23.0757Z',
+  'M92.7828 30.6556L52.5312 46.0757L91.5803 27.8233L92.7828 30.6556Z', 'M95.3287 39.8545L52.8228 47.0102L94.7102 36.8407L95.3287 39.8545Z',
+  'M96 46.4615V49.5384L52.9231 48L96 46.4615Z', 'M95.2904 56.3678L94.6566 59.3792L52.8179 49.0126L95.2904 56.3678Z',
+  'M93.0449 64.653L91.8861 67.5028L52.5607 49.854L93.0449 64.653Z', 'M88.9624 73.0683L87.2726 75.6406L52.1147 50.7031L88.9624 73.0683Z',
+  'M83.029 80.8536L80.8536 83.029L51.4814 51.4814L83.029 80.8536Z', 'M75.5016 87.3705L72.9244 89.0505L50.6887 52.1244L75.5016 87.3705Z',
+  'M68.1766 91.5803L65.3446 92.7828L49.9243 52.5313L68.1766 91.5803Z', 'M59.1592 94.7101L56.1454 95.3286L48.9897 52.8227L59.1592 94.7101Z',
+  'M48 52.9231L49.5385 96H46.4615L48 52.9231Z', 'M39.6322 95.2905L36.6208 94.6566L46.9874 52.8179L39.6322 95.2905Z',
+  'M31.3473 93.0449L28.4969 91.8862L46.146 52.5607L31.3473 93.0449Z', 'M22.9315 88.9625L20.3594 87.2726L45.2969 52.1148L22.9315 88.9625Z',
+  'M15.1466 83.029L12.9711 80.8536L44.5186 51.4814L15.1466 83.029Z', 'M8.62971 75.5016L6.94946 72.9243L43.8756 50.6887L8.62971 75.5016Z',
+  'M4.41944 68.1766L3.21692 65.3446L43.4687 49.9243L4.41944 68.1766Z', 'M1.28965 59.1593L0.671265 56.1454L43.1773 48.9898L1.28965 59.1593Z',
+  'M0 46.4615L43.0769 48L0 49.5384V46.4615Z', 'M43.1821 46.9874L0.709717 39.6322L1.34313 36.6208L43.1821 46.9874Z',
+  'M43.4394 46.146L2.95496 31.3474L4.11361 28.497L43.4394 46.146Z', 'M43.8852 45.2969L7.03723 22.9315L8.72714 20.3594L43.8852 45.2969Z',
+  'M44.5186 44.5186L12.9711 15.1466L15.1466 12.9711L44.5186 44.5186Z', 'M45.3113 43.8756L20.4982 8.62975L23.0756 6.9495L45.3113 43.8756Z',
+  'M46.0756 43.4687L27.8232 4.41942L30.6555 3.2169L46.0756 43.4687Z', 'M47.0102 43.1773L36.8407 1.28969L39.8545 0.6713L47.0102 43.1773Z',
+];
+const layers = ['ink', 'coral', 'aqua'];
+---
+<div class="loader" role="status">
+  <svg viewBox="0 0 96 96" width="96" height="96" aria-hidden="true" focusable="false">
+    {layers.map((color, l) => (
+      <g class={`loader__rays loader__rays--${color}`}>
+        {rays.map((d, i) => <path d={d} style={`animation-delay: ${(l * 32 + i) * 40}ms`} />)}
+      </g>
+    ))}
+  </svg>
+  <span class="visually-hidden">{label}</span>
+</div>
+
+<style>
+  .loader { display: inline-block; inline-size: 96px; block-size: 96px; animation: loader-appear 0s 300ms both; }
+  @keyframes loader-appear { from { visibility: hidden; } to { visibility: visible; } }
+  .loader svg { inline-size: 100%; block-size: 100%; }
+  .loader__rays--ink { fill: var(--color-decorative-ink); }
+  .loader__rays--coral { fill: var(--color-decorative-coral); }
+  .loader__rays--aqua { fill: var(--color-decorative-aqua); }
+  /* One ray: fades in over 40ms, holds 1.24s, fades out over 40ms, then waits out the rest of the 7.68s loop. */
+  .loader path { opacity: 0; animation: loader-ray 7680ms infinite both; }
+  @keyframes loader-ray {
+    0% { opacity: 0; animation-timing-function: cubic-bezier(0.5, 0, 0.5, 1); }
+    0.5208% { opacity: 1; animation-timing-function: linear; }
+    16.6667% { opacity: 1; animation-timing-function: cubic-bezier(0.42, 0, 1, 1); }
+    17.1875%, 100% { opacity: 0; }
+  }
+  :root[data-motion='paused'] .loader path { animation: none; opacity: 0; }
+  :root[data-motion='paused'] .loader__rays--ink path { opacity: 1; }
+</style>
