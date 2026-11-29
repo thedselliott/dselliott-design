@@ -28,3 +28,15 @@ The live site can't be edited directly. It only changes when `main` changes.
 ## Tokens
 
 `tokens/tokens.json` is exported from the Figma library's variables. Don't edit it or `src/styles/tokens.css` by hand: change the variable in Figma, re-export, then run `npm run tokens`.
+
+## What belongs in this repo
+
+This repo is public. Everything committed stays visible in its history, even after deletion.
+
+- **Images:** commit web-ready masters only, no larger than about 2× their biggest display size. Never commit original exports, working files or images the site doesn't use.
+- **No secrets:** no API keys, tokens, passwords or `.env` files. Secret scanning with push protection is on and will block them.
+- **No private material:** no résumés, notes, client files or Figma exports beyond what the site publishes.
+
+## Copyright
+
+© 2026 Don S. Elliott. All rights reserved. The code, text and images in this repository may not be copied or reused without permission. Client work is shown with the original clients' brands and remains theirs.
