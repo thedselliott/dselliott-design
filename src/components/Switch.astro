@@ -1,11 +1,11 @@
 ---
 // Library: Switch. A button with role="switch"; Space or Enter toggles it.
 // Emits a "switch-change" event with { checked } for the page to act on.
-interface Props { id: string; label: string; describedBy?: string; checked?: boolean; state?: 'focus' }
-const { id, label, describedBy, checked = false, state } = Astro.props;
+interface Props { id: string; label: string; describedBy?: string; checked?: boolean; state?: 'focus'; autofocus?: boolean }
+const { id, label, describedBy, checked = false, state, autofocus } = Astro.props;
 ---
 <button class="switch" id={id} type="button" role="switch" aria-checked={checked ? 'true' : 'false'}
-  aria-label={label} aria-describedby={describedBy} data-state={state}>
+  aria-label={label} aria-describedby={describedBy} data-state={state} autofocus={autofocus}>
   <span class="switch__thumb" aria-hidden="true"></span>
 </button>
 

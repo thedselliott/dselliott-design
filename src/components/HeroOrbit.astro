@@ -1,0 +1,203 @@
+---
+// Home hero art (Design Experiments: "Hero · sphere, eyes & roles"). A halftone sphere with Hero Eyes
+// printed on it, ringed by an orbit of role links that turns once every 40s.
+//
+// Orbit: each role sits on the circle twice. The first set are the links; the second set repeats them for
+// the eye, so it's hidden from screen readers and skipped by Tab. A role lights coral as it passes the
+// pointing hand (left side), on hover and on keyboard focus. Hovering or focusing a role holds the orbit
+// still so it's easy to click.
+//
+// Eyes: drawn live from the same sphere projection as the library component (src/lib/eyes.ts). With a
+// mouse they follow the pointer and blink every 3.5s. On touch screens they idle (center, glance up-right,
+// glance down-left, blink) and a tap makes them look toward it. Decorative, so hidden from screen readers.
+//
+// Pause animations (or reduced motion) stops the orbit, the lighting, the tracking and the blinking.
+import { eyePath } from '../lib/eyes';
+interface Role { label: string; href: string }
+interface Props { roles: [Role, Role, Role, Role]; label?: string }
+const { roles, label = 'Areas of work' } = Astro.props;
+
+// Where each label starts on the circle (degrees clockwise from 12 o'clock), from the Figma orbit.
+const starts = [0, 53.8, 97.2, 139.9, 180, 233.7, 277.1, 319.9];
+// When each label is lit as it passes the hand, in seconds into the 40s turn (Figma "Lit" layers).
+// These match the current four labels; new labels of a different length would need new timings.
+const litStart = [23.43, 19.35, 15.27, 11.53, 3.44, 39.35, 35.31, 31.54];
+const C = 331;
+const pt = (deg: number, r: number) => [C + r * Math.sin((deg * Math.PI) / 180), C - r * Math.cos((deg * Math.PI) / 180)].map((v) => v.toFixed(1)).join(' ');
+const arc = (a: number, b: number, r: number) => `M${pt(a, r)} A${r} ${r} 0 0 1 ${pt(b, r)}`;
+// The text runs along a circle drawn twice, so labels near the end of the first lap don't get cut off.
+const circle = `M${C} 0 A${C} ${C} 0 1 1 ${C} ${2 * C} A${C} ${C} 0 1 1 ${C} 0 A${C} ${C} 0 1 1 ${C} ${2 * C} A${C} ${C} 0 1 1 ${C} 0`;
+const uid = 'orbit-' + Math.random().toString(36).slice(2, 8);
+const labels = starts.map((deg, i) => ({
+  ...roles[i % 4],
+  kind: i % 4,
+  copy: i >= 4,
+  offset: `${((deg / 720) * 100).toFixed(3)}%`,
+  hit: arc(deg, starts[(i + 1) % 8] + (i === 7 ? 360 : 0), 345),
+  focus: arc(deg + 1, starts[(i + 1) % 8] + (i === 7 ? 360 : 0) - 9, 323),
+  delay: `${(litStart[i] - 40).toFixed(2)}s`,
+}));
+const sides = [-1, 1] as const;
+---
+<div class="hero-orbit" data-hero-orbit>
+  <nav class="hero-orbit__orbit" aria-label={label}>
+    <svg viewBox="-40 -40 742 742" focusable="false">
+      <defs><path id={uid} d={circle} fill="none" /></defs>
+      <g class="hero-orbit__spin">
+        {labels.map((l) => (
+          <a class="hero-orbit__role" href={l.href} aria-label={l.copy ? undefined : l.label} aria-hidden={l.copy ? 'true' : undefined} tabindex={l.copy ? -1 : undefined}>
+            <path class="hero-orbit__hit" d={l.hit} />
+            <path class="hero-orbit__focus" d={l.focus} />
+            <text class="hero-orbit__text"><textPath href={`#${uid}`} startOffset={l.offset}><tspan class={`hero-orbit__label hero-orbit__label--${l.kind}`} style={`animation-delay: ${l.delay}`}>{l.label}</tspan><tspan class="hero-orbit__sep">{'  •  '}</tspan></textPath></text>
+          </a>
+        ))}
+      </g>
+    </svg>
+  </nav>
+  <div class="hero-orbit__sphere" aria-hidden="true">
+    <span class="hero-orbit__dots hero-orbit__dots--c"></span>
+    <span class="hero-orbit__dots hero-orbit__dots--m"></span>
+    <span class="hero-orbit__dots hero-orbit__dots--k"></span>
+  </div>
+  <div class="hero-orbit__eyes" aria-hidden="true" data-eyes>
+    <svg viewBox="0 0 1200 720" focusable="false">
+      {[['top', -6], ['bottom', 6], ['ink', 0]].map(([layer, o]) => (
+        <g class={`hero-orbit__eye-layer--${layer}`} transform={o ? `translate(${o} ${o})` : undefined}>
+          {sides.map((s) => <path data-side={s} d={eyePath(s, 0, 0)} />)}
+        </g>
+      ))}
+    </svg>
+  </div>
+</div>
+
+<script>
+  import { eyePath, type Lids } from '../lib/eyes';
+  const root = document.documentElement;
+  const paused = () => root.dataset.motion === 'paused';
+  const touch = window.matchMedia('(hover: none)');
+
+  document.querySelectorAll<HTMLElement>('[data-hero-orbit]').forEach((hero) => {
+    const eyes = hero.querySelector<HTMLElement>('[data-eyes]')!;
+    const paths = [...eyes.querySelectorAll<SVGPathElement>('path')];
+    const state = { yaw: 0, pitch: 0, tYaw: 0, tPitch: 0, lids: 'open' as Lids };
+    let frame = 0, visible = true, timers: number[] = [];
+
+    const draw = () => paths.forEach((p) => p.setAttribute('d', eyePath(Number(p.dataset.side) as -1 | 1, state.yaw, state.pitch, state.lids)));
+    // Ease toward the target gaze each frame (Figma used Smart Animate between gaze variants).
+    const tick = () => {
+      state.yaw += (state.tYaw - state.yaw) * 0.18;
+      state.pitch += (state.tPitch - state.pitch) * 0.18;
+      draw();
+      frame = Math.abs(state.tYaw - state.yaw) + Math.abs(state.tPitch - state.pitch) > 0.05 ? requestAnimationFrame(tick) : 0;
+    };
+    const look = (yaw: number, pitch: number) => {
+      state.tYaw = Math.max(-30, Math.min(30, yaw));
+      state.tPitch = Math.max(-20, Math.min(20, pitch));
+      if (!frame) frame = requestAnimationFrame(tick);
+    };
+    const later = (ms: number) => new Promise<void>((r) => { timers.push(window.setTimeout(r, ms)); });
+    const setLids = (l: Lids) => { state.lids = l; draw(); };
+    // Frame-by-frame blink: closing 30ms, closed 60ms, opening 40ms.
+    const blink = async () => { setLids('closing'); await later(30); setLids('closed'); await later(60); setLids('closing'); await later(40); setLids('open'); };
+
+    const stop = () => {
+      timers.forEach(clearTimeout); timers = [];
+      cancelAnimationFrame(frame); frame = 0;
+      Object.assign(state, { yaw: 0, pitch: 0, tYaw: 0, tPitch: 0, lids: 'open' });
+      draw();
+    };
+    const awake = () => !paused() && visible;
+
+    let run = 0;
+    const start = async () => {
+      stop();
+      if (!awake()) return;
+      const me = ++run;
+      const alive = () => me === run && awake();
+      if (touch.matches) {
+        // Idle loop: center 2.5s, glance up-right 1.6s, glance down-left 1.4s, blink, back to center.
+        while (alive()) {
+          look(0, 0); await later(2500); if (!alive()) break;
+          look(15, 10); await later(1600); if (!alive()) break;
+          look(-15, -10); await later(1400); if (!alive()) break;
+          await blink();
+        }
+      } else {
+        while (alive()) { await later(3500); if (!alive()) break; await blink(); }
+      }
+    };
+
+    window.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse' || !awake()) return;
+      const r = eyes.getBoundingClientRect();
+      look(((e.clientX - (r.left + r.width / 2)) / (innerWidth / 2)) * 30, (-(e.clientY - (r.top + r.height / 2)) / (innerHeight / 2)) * 20);
+    }, { passive: true });
+
+    // Touch: tap a third of the eyes area (3 x 3) to look that way; hold 1.4s, blink, then carry on idling.
+    hero.addEventListener('pointerdown', async (e) => {
+      if (e.pointerType === 'mouse' || !awake()) return;
+      const r = eyes.getBoundingClientRect();
+      const col = Math.floor(((e.clientX - r.left) / r.width) * 3), row = Math.floor(((e.clientY - r.top) / r.height) * 3);
+      const me = ++run;
+      timers.forEach(clearTimeout); timers = [];
+      look([-30, 0, 30][Math.max(0, Math.min(2, col))], [20, 0, -20][Math.max(0, Math.min(2, row))]);
+      await later(1400); if (me !== run) return;
+      await blink(); look(0, 0); start();
+    });
+
+    new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; start(); }).observe(hero);
+    new MutationObserver(start).observe(root, { attributes: true, attributeFilter: ['data-motion'] });
+    touch.addEventListener('change', start);
+  });
+</script>
+
+<style>
+  .hero-orbit { position: relative; aspect-ratio: 1; }
+  .hero-orbit > * { position: absolute; }
+
+  /* Orbit: 662px ring in a 698px hero; the SVG leaves room for the letters outside the ring. */
+  .hero-orbit__orbit { inset-inline-start: -3.152%; inset-block-start: -1.719%; inline-size: 106.304%; }
+  .hero-orbit__orbit svg { display: block; inline-size: 100%; block-size: auto; overflow: visible; }
+  .hero-orbit__spin { transform-origin: 331px 331px; animation: hero-orbit-spin 40s linear infinite; }
+  @keyframes hero-orbit-spin { to { transform: rotate(-360deg); } }
+  .hero-orbit__text { font-family: var(--font-funnel-display); font-weight: 600; font-size: 27.6px; letter-spacing: -0.048em; white-space: pre; }
+  .hero-orbit__label { fill: var(--color-decorative-ink); animation: 40s linear infinite both; }
+  .hero-orbit__label--0 { animation-name: hero-orbit-lit-0; }
+  .hero-orbit__label--1 { animation-name: hero-orbit-lit-1; }
+  .hero-orbit__label--2 { animation-name: hero-orbit-lit-2; }
+  .hero-orbit__label--3 { animation-name: hero-orbit-lit-3; }
+  .hero-orbit__sep { fill: var(--color-decorative-ink); }
+  .hero-orbit__hit { fill: none; stroke: transparent; stroke-width: 44px; pointer-events: stroke; }
+  .hero-orbit__focus { fill: none; stroke: transparent; stroke-width: 2px; stroke-linecap: round; }
+  .hero-orbit__role { cursor: pointer; outline: none; }
+  .hero-orbit__role:hover .hero-orbit__label, .hero-orbit__role:focus-visible .hero-orbit__label { fill: var(--color-decorative-coral) !important; }
+  .hero-orbit__role:focus-visible .hero-orbit__focus { stroke: var(--color-text-primary); }
+  /* Hold still while a role is pointed at or focused. */
+  .hero-orbit__orbit:has(.hero-orbit__role:hover, .hero-orbit__role:focus-visible) :is(.hero-orbit__spin, .hero-orbit__label) { animation-play-state: paused; }
+  /* Lit as it passes the hand: 150ms fade in, hold, 150ms fade out (lengths follow each label's size). */
+  @keyframes hero-orbit-lit-0 { 0% { fill: var(--color-decorative-ink); } 0.375%, 11.95% { fill: var(--color-decorative-coral); } 12.325%, 100% { fill: var(--color-decorative-ink); } }
+  @keyframes hero-orbit-lit-1 { 0% { fill: var(--color-decorative-ink); } 0.375%, 8.8% { fill: var(--color-decorative-coral); } 9.175%, 100% { fill: var(--color-decorative-ink); } }
+  @keyframes hero-orbit-lit-2 { 0% { fill: var(--color-decorative-ink); } 0.375%, 8.65% { fill: var(--color-decorative-coral); } 9.025%, 100% { fill: var(--color-decorative-ink); } }
+  @keyframes hero-orbit-lit-3 { 0% { fill: var(--color-decorative-ink); } 0.375%, 7.825% { fill: var(--color-decorative-coral); } 8.2%, 100% { fill: var(--color-decorative-ink); } }
+  :global(:root[data-motion='paused']) .hero-orbit__spin, :global(:root[data-motion='paused']) .hero-orbit__label { animation: none; }
+
+  /* Sphere: aqua tint plus three halftone screens (cyan 15°, magenta 75°, black 45°) from the Figma art,
+     each a mask colored by a token. Masks run 30px past the 620px sphere on every side. */
+  .hero-orbit__sphere { inset-inline-start: 5.587%; inset-block-start: 7.02%; inline-size: 88.825%; aspect-ratio: 1; border-radius: 50%; pointer-events: none; }
+  .hero-orbit__sphere::before { content: ''; position: absolute; inset: 0; border-radius: 50%; background: var(--color-decorative-aqua); opacity: 0.2; }
+  .hero-orbit__dots { position: absolute; inset: -4.839%; mix-blend-mode: var(--halftone-blend, multiply); -webkit-mask: var(--dots) center / 100% 100% no-repeat; mask: var(--dots) center / 100% 100% no-repeat; }
+  .hero-orbit__dots--c { --dots: url('/images/hero/halftone-c.webp'); background: var(--color-decorative-aqua); opacity: 0.28; }
+  .hero-orbit__dots--m { --dots: url('/images/hero/halftone-m.webp'); background: var(--color-decorative-coral); opacity: 0.13; }
+  .hero-orbit__dots--k { --dots: url('/images/hero/halftone-k.webp'); background: var(--color-decorative-ink); opacity: 0.14; }
+  /* Multiply needs a light page underneath; on the dark theme the screens are drawn normally. */
+  :global(:root[data-theme='dark']) .hero-orbit__dots { --halftone-blend: normal; }
+  @media (prefers-color-scheme: dark) { :global(:root[data-theme='system']) .hero-orbit__dots { --halftone-blend: normal; } }
+
+  /* Eyes: 1200 x 720 artwork shown at 662px wide in the 698px hero. The coral and aqua ghosts sit 6 units
+     off in the artwork, so they scale with the eyes (3.3px on desktop), as on the Figma instances. */
+  .hero-orbit__eyes { inset-inline-start: 2.579%; inset-block-start: 22.923%; inline-size: 94.842%; aspect-ratio: 1200 / 720; pointer-events: none; }
+  .hero-orbit__eyes svg { display: block; inline-size: 100%; block-size: 100%; }
+  .hero-orbit__eye-layer--top { fill: var(--color-offset-top); }
+  .hero-orbit__eye-layer--bottom { fill: var(--color-offset-bottom); }
+  .hero-orbit__eye-layer--ink { fill: var(--color-decorative-ink); }
+</style>
