@@ -1,0 +1,24 @@
+---
+// Library: Eyebrow. Handwritten label in ink with the highlighter swipe behind it.
+interface Props { text: string; as?: 'p' | 'span' }
+const { text, as: Tag = 'p' } = Astro.props;
+---
+<Tag class="eyebrow t-label-handwritten">
+  <svg class="eyebrow__highlighter" viewBox="0 0 139 20" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+    <path d="M2.69279 3.39989L138.742 7.05291e-06L136.057 16.5111L-1.03027e-05 19.411L2.69279 3.39989Z" />
+  </svg>
+  <span class="eyebrow__text">{text}</span>
+</Tag>
+
+<style>
+  .eyebrow { position: relative; display: inline-block; margin: 0; color: var(--color-decorative-ink); }
+  .eyebrow__highlighter {
+    position: absolute;
+    inset-inline-start: -6px;
+    inset-block-start: 9.2px;
+    inline-size: calc(100% + 12px);
+    block-size: 17.5px;
+    fill: var(--color-decorative-highlighter);
+  }
+  .eyebrow__text { position: relative; }
+</style>

@@ -1,0 +1,47 @@
+---
+// Library: Switch. A button with role="switch"; Space or Enter toggles it.
+// Emits a "switch-change" event with { checked } for the page to act on.
+interface Props { id: string; label: string; describedBy?: string; checked?: boolean; state?: 'focus' }
+const { id, label, describedBy, checked = false, state } = Astro.props;
+---
+<button class="switch" id={id} type="button" role="switch" aria-checked={checked ? 'true' : 'false'}
+  aria-label={label} aria-describedby={describedBy} data-state={state}>
+  <span class="switch__thumb" aria-hidden="true"></span>
+</button>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('.switch').forEach((el) => {
+    el.addEventListener('click', () => {
+      const checked = el.getAttribute('aria-checked') !== 'true';
+      el.setAttribute('aria-checked', String(checked));
+      el.dispatchEvent(new CustomEvent('switch-change', { bubbles: true, detail: { checked } }));
+    });
+  });
+</script>
+
+<style>
+  .switch {
+    position: relative;
+    inline-size: 52px;
+    block-size: 30px;
+    padding: 0;
+    border: var(--border-heavy) solid var(--color-decorative-ink);
+    border-radius: var(--radius-full);
+    background: transparent;
+    cursor: pointer;
+    transition: background var(--duration-base) var(--easing-standard);
+  }
+  .switch__thumb {
+    position: absolute;
+    inset-block-start: 3px;
+    inset-inline-start: 3px;
+    inline-size: 20px;
+    block-size: 20px;
+    border-radius: var(--radius-full);
+    background: var(--color-decorative-ink);
+    transition: transform var(--duration-base) var(--easing-overshoot), background var(--duration-base) var(--easing-standard);
+  }
+  .switch[aria-checked='true'] { background: var(--color-decorative-ink); }
+  .switch[aria-checked='true'] .switch__thumb { transform: translateX(22px); background: var(--color-bg-page); }
+  .switch[data-state='focus'] { outline: var(--border-heavy) solid var(--color-text-primary); outline-offset: 3px; }
+</style>

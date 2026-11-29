@@ -1,0 +1,17 @@
+---
+// Library: Rule. Two 1px lines 2px apart, in the strong border color.
+interface Props { emphasis?: 'default' | 'subtle' | 'faint' }
+const { emphasis = 'default' } = Astro.props;
+---
+<hr class:list={['rule', `rule--${emphasis}`]} />
+
+<style>
+  .rule {
+    block-size: 4px;
+    margin: 0;
+    border: 0;
+    border-block: var(--border-thin) solid var(--color-border-strong);
+  }
+  .rule--subtle { opacity: 0.35; }
+  .rule--faint { opacity: 0.1; }
+</style>
