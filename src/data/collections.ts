@@ -1,6 +1,7 @@
 // The four collection pages (Figma "… · Collection — …"): tiles that open a collection lightbox. Titles are
 // exactly as in Figma. Alt text is from the build plan's Logos, Print, Style Guides and Websites tables.
-// `caseStudy` adds the lightbox's "Read the case study" link (Figma links it on these items).
+// `caseStudy` adds the lightbox's "Read the case study" link (Figma links it on these items). It opens the
+// chapter that shows the item (chapter ids are slugs of the chapter names), not the top of the case study.
 import type { ImageMetadata } from 'astro';
 const files = import.meta.glob<{ default: ImageMetadata }>('../assets/collections/*/*.webp', { eager: true });
 const img = (name: string) => {
@@ -37,11 +38,11 @@ export const collections: Collection[] = [
       item('logos', 'florence-brewing', 'Florence Brewing Company Logo', 'A circular badge in orange line art, with the name arcing around a tower.'),
       item('logos', 'idaho-records-management', 'Idaho Records Management Logo', 'A red block-letter “irm” monogram beside the name.'),
       item('logos', 'iph', 'Intermountain Pet Hospital “IPH” Logo', '“IPH” in blue beside a red heart holding a dog and cat.'),
-      item('logos', 'meltz-extreme', 'Meltz Extreme Grilled Cheese Logo', '“Meltz” in jagged orange letters over “Extreme” in black hand lettering.', '/brand-design/meltz-extreme/'),
+      item('logos', 'meltz-extreme', 'Meltz Extreme Grilled Cheese Logo', '“Meltz” in jagged orange letters over “Extreme” in black hand lettering.', '/brand-design/meltz-extreme/#the-logo'),
       item('logos', 'neudesign', 'neUdesign Architecture Logo', 'The neUdesign Architecture wordmark with a round U mark.'),
-      item('logos', 'page-one-power', 'Page One Power Link Building Services Logo', 'A blue P formed from a chain link, beside “Page One Power.”', '/brand-design/page-one-power/'),
+      item('logos', 'page-one-power', 'Page One Power Link Building Services Logo', 'A blue P formed from a chain link, beside “Page One Power.”', '/brand-design/page-one-power/#the-logo'),
       item('logos', 'sterling-mattress', 'Sterling Mattress Company Logo', '“Sterling” in a navy script over “Mattress” in red capitals, with a curved underline.'),
-      item('logos', 'tribute-media', 'Tribute Media Web Marketing Agency Logo', 'The Tribute Media wordmark in green and blue, with “An inbound marketing agency.”', '/brand-design/tribute-media/'),
+      item('logos', 'tribute-media', 'Tribute Media Web Marketing Agency Logo', 'The Tribute Media wordmark in green and blue, with “An inbound marketing agency.”', '/brand-design/tribute-media/#the-logo'),
     ],
   },
   {
@@ -68,7 +69,7 @@ export const collections: Collection[] = [
     otherAreas: ['art-creative-direction', 'ux-ui-design', 'web-design'],
     items: [
       item('guides', 'hamilton-raye', 'Hamilton Raye style guide', 'An open spread of the Hamilton Raye style guide, showing its table of contents.'),
-      item('guides', 'page-one-power', 'Page One Power brand guide', 'An open spread of the Page One Power brand guide, “Additional Design Elements,” with photography and line icons.', '/brand-design/page-one-power/'),
+      item('guides', 'page-one-power', 'Page One Power brand guide', 'An open spread of the Page One Power brand guide, “Additional Design Elements,” with photography and line icons.', '/brand-design/page-one-power/#putting-it-to-work'),
       item('guides', 'idaho-gov', 'idaho.gov style guide', 'The idaho.gov style guide cover, with a forest photo, peeling open to an inside page.'),
       item('guides', 'tribute-media', 'Tribute Media brand quick reference sheet', 'The Tribute Media brand quick reference sheet: logo, colors and type on one page.'),
       item('guides', 'meltz-extreme', 'Meltz Extreme brand quick reference sheet', 'The Meltz Extreme brand quick reference sheet: lockups, type and colors.'),
