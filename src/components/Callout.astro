@@ -1,15 +1,23 @@
 ---
 // Library: Callout. 3px accent bar, handwritten label, one strong sentence. An aside, not a heading.
-interface Props { label: string; text: string }
-const { label, text } = Astro.props;
+// With `links` instead of `text` it's the "Callout · Go deeper" variant: the label over a stack of Arrow Links.
+import ArrowLink from './ArrowLink.astro';
+interface Props { label: string; text?: string; links?: { href: string; label: string }[] }
+const { label, text, links } = Astro.props;
 ---
 <aside class="callout" aria-label={label}>
   <p class="callout__label t-label-handwritten" aria-hidden="true">{label}</p>
-  <p class="callout__text t-body-lg-strong">{text}</p>
+  {text && <p class="callout__text t-body-lg-strong">{text}</p>}
+  {links && (
+    <ul class="callout__links">
+      {links.map((l) => <li><ArrowLink href={l.href} label={l.label} /></li>)}
+    </ul>
+  )}
 </aside>
 <style>
   .callout { display: grid; gap: 6px; padding-inline-start: 17px; border-inline-start: 3px solid var(--color-accent-default); }
   .callout p { margin: 0; }
   .callout__label { color: var(--color-text-accent-strong); }
   .callout__text { color: var(--color-text-primary); }
+  .callout__links { display: grid; gap: 6px; justify-items: start; margin: 0; padding: 0; list-style: none; }
 </style>

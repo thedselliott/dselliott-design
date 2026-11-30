@@ -2,6 +2,7 @@
 // inline **bold**, *italic* and [links](…) are rendered by src/lib/rich.ts. Alt text is from the build plan's
 // alt text tables (one description per image wherever it appears).
 import type { ImageMetadata } from 'astro';
+import type { Swatch } from '../components/SwatchGrid.astro';
 const files = import.meta.glob<{ default: ImageMetadata }>('../assets/case-studies/*.webp', { eager: true });
 const img = (name: string) => {
   const f = files[`../assets/case-studies/${name}.webp`];
@@ -9,11 +10,14 @@ const img = (name: string) => {
   return f.default;
 };
 
-export interface Pic { src: ImageMetadata; alt: string }
+export interface Pic { src: ImageMetadata; alt: string; fit?: 'contain' }
 export type Block =
   | { t: 'p'; text: string }
   | { t: 'callout'; label: string; text: string }
-  | { t: 'image'; src: ImageMetadata; alt: string; ratio?: string; fit?: 'contain' | 'cover'; lightbox?: string }
+  | { t: 'links'; label: string; links: { href: string; label: string }[] }
+  | { t: 'swatches'; label: string; items: Swatch[] }
+  | { t: 'slider'; label: string; items: { src: ImageMetadata; alt: string; caption: string }[] }
+  | { t: 'image'; src: ImageMetadata; alt: string; ratio?: string; fit?: 'contain' | 'cover'; lightbox?: string; width?: number; mobileSrc?: ImageMetadata }
   | { t: 'stats'; items: { number: string; label: string; color: 'aqua' | 'coral'; compact?: boolean }[] };
 export interface Chapter { id: string; name: string; title: string; blocks: Block[] }
 export interface CaseStudy {
@@ -32,7 +36,8 @@ const slug = (s: string) => s.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0
 const ch = (name: string, title: string, blocks: Block[]): Chapter => ({ id: slug(name), name, title, blocks });
 const p = (text: string): Block => ({ t: 'p', text });
 const callout = (label: string, text: string): Block => ({ t: 'callout', label, text });
-const image = (name: string, alt: string, opts: { ratio?: string; fit?: 'contain' | 'cover'; lightbox?: string } = {}): Block => ({ t: 'image', src: img(name), alt, ...opts });
+const image = (name: string, alt: string, { mobile, ...opts }: { ratio?: string; fit?: 'contain' | 'cover'; lightbox?: string; width?: number; mobile?: string } = {}): Block =>
+  ({ t: 'image', src: img(name), alt, ...opts, ...(mobile ? { mobileSrc: img(mobile) } : {}) });
 
 const navAlt = {
   hero: 'Tribute Media mobile screens showing the new bottom navigation within thumb reach.',
@@ -41,6 +46,42 @@ const navAlt = {
   page: 'A Tribute Media inbound marketing page on mobile, laid over the thumb-reach heat map.',
   support: 'The Tribute Media support page on mobile, laid over the thumb-reach heat map.',
 };
+
+// idaho.gov images and data shared by the State of Idaho Design System, Modernizing idaho.gov and One system,
+// three state sites. Swatch values are exactly as in Figma (Don is reviewing Idaho Sky, Limestone and Saphire).
+const idahoAlt = {
+  hero: 'The redesigned idaho.gov home page on a laptop, with “Idaho” set over a forest photo.',
+  tokens: 'The idaho.gov design tokens set up as variables in Figma, shown on a laptop.',
+};
+const idahoSwatches: Swatch[] = [
+  { name: 'Saphire', cmyk: '95%, 61%, 41%, 22%', rgb: '0, 82, 106', hex: '#00526A', fill: '#00526a', ink: 'light' },
+  { name: 'Blue Heart', cmyk: '88%, 44%, 26%, 3%', rgb: '0, 119, 154', hex: '#00779A', fill: '#00779a', ink: 'light' },
+  { name: 'Blue Opal', cmyk: '61%, 5%, 8%, 0%', rgb: '80, 188, 220', hex: '#50BCDC', fill: '#50bcdc', ink: 'dark' },
+  { name: 'Idaho Sky', cmyk: '61%, 5%, 8%, 0%', rgb: '80, 188, 220', hex: '#ADECFF', fill: '#adecff', ink: 'dark' },
+  { name: 'Obsidian', cmyk: '71%, 61%, 72%, 72%', rgb: '33, 38, 30', hex: '#21261E', fill: '#21261e', ink: 'light' },
+  { name: 'Slate', cmyk: '69%, 55%, 71%, 54%', rgb: '55, 62, 50', hex: '#373E32', fill: '#373e32', ink: 'light' },
+  { name: 'Phosphate', cmyk: '64%, 50%, 63%, 31%', rgb: '84, 91, 80', hex: '#545B50', fill: '#545b50', ink: 'light' },
+  { name: 'Trillium', cmyk: '11%, 4%, 10%, 0%', rgb: '225, 231, 225', hex: '#E1E7E1', fill: '#e1e7e1', ink: 'dark' },
+  { name: 'Syringa', cmyk: '0%, 0%, 1%, 0%', rgb: '254, 255, 251', hex: '#FEFFFB', fill: '#fefffb', ink: 'dark', outline: true },
+  { name: 'Owyhee Jasper', cmyk: '35%, 33%, 53%, 2%', rgb: '170, 157, 128', hex: '#AA9D80', fill: '#aa9d80', ink: 'dark' },
+  { name: 'Sandstone', cmyk: '16%, 23%, 49%, 0%', rgb: '215, 189, 141', hex: '#D7BD8D', fill: '#d7bd8d', ink: 'dark' },
+  { name: 'Palouse', cmyk: '4%, 7%, 25%, 0%', rgb: '246, 232, 196', hex: '#F6E8C4', fill: '#f6e8c4', ink: 'dark' },
+  { name: 'Limestone', cmyk: '0%, 2%, 15%, 0%', rgb: '255, 245, 119', hex: '#FFF5DB', fill: '#fff5db', ink: 'dark' },
+  { name: 'Spring Prairie', cmyk: '17%, 0%, 42%, 0%', rgb: '213, 255, 173', hex: '#D5FFAD', fill: '#d5ffad', ink: 'dark' },
+];
+const WIREFRAMES = [
+  { src: img('wf-home-page'), alt: 'Low-fidelity wireframe of the Home page template.', caption: 'Home page template' },
+  { src: img('wf-landing-page'), alt: 'Low-fidelity wireframe of the Landing page template.', caption: 'Landing page template' },
+  { src: img('wf-basic-page'), alt: 'Low-fidelity wireframe of the Basic page template.', caption: 'Basic page template' },
+  { src: img('wf-index-page'), alt: 'Low-fidelity wireframe of the Index page template.', caption: 'Index page template' },
+  { src: img('wf-event-page'), alt: 'Low-fidelity wireframe of the Event page template.', caption: 'Event page template' },
+  { src: img('wf-committee-page'), alt: 'Low-fidelity wireframe of the Committee page template.', caption: 'Committee page template' },
+  { src: img('wf-policy-page'), alt: 'Low-fidelity wireframe of the Policy page template.', caption: 'Policy page template' },
+  { src: img('wf-media-page'), alt: 'Low-fidelity wireframe of the Media page template.', caption: 'Media page template' },
+  { src: img('wf-school-page'), alt: 'Low-fidelity wireframe of the School page template.', caption: 'School page template' },
+  { src: img('wf-form-page'), alt: 'Low-fidelity wireframe of the Form page template.', caption: 'Form page template' },
+  { src: img('wf-search-page'), alt: 'Low-fidelity wireframe of the Search page template.', caption: 'Search page template' },
+];
 
 export const caseStudies: CaseStudy[] = [
   {
@@ -322,7 +363,7 @@ export const caseStudies: CaseStudy[] = [
     title: 'State of Idaho Design System', eyebrow: 'State website modernization', subtitle: 'UX/UI design',
     intro: 'While the goal was to modernize idaho.gov stylistically and organizationally, an important layer needed to be built from the ground up first: the design system.',
     description: 'How Don S. Elliott built idaho.gov’s first design system: a token layer, a governed component library and a governance process.',
-    hero: { ratio: '580 / 576', image: { src: img('idaho-ds-hero'), alt: 'The redesigned idaho.gov home page on a laptop, with “Idaho” set over a forest photo.' } },
+    hero: { ratio: '580 / 576', image: { src: img('idaho-ds-hero'), alt: idahoAlt.hero } },
     facts: [
       { label: 'Role', value: 'UX/UI Design Lead: discovery, information architecture, UX strategy, wireframing, website design, design system' },
       { label: 'Organization', value: 'Idaho Office of Information Technology Services (ITS), Office of the Governor' },
@@ -339,7 +380,7 @@ export const caseStudies: CaseStudy[] = [
       ch('Tokenization', 'A shared source of truth', [
         p('The first layer to build was the one idaho.gov never had: a shared source of truth for the values every page and component would draw from. It\'s built in three tiers. Primitive values (raw colors, spacing, and type sizes) sit at the base, defined once and never referenced directly by a component. Primitives feed into semantic tokens, named by role rather than value, so a component asking for "body text" never needs to know the underlying hex code.'),
         p('Typography and layout follow the same logic, with a responsive layer on top: type sizes, line heights, and layout values are defined per breakpoint, so a single token resolves differently on mobile versus desktop without manual adjustment.'),
-        image('idaho-ds-tokens', 'The idaho.gov design tokens set up as variables in Figma, shown on a laptop.'),
+        image('idaho-ds-tokens', idahoAlt.tokens),
         { t: 'stats', items: [
           { number: '74', label: 'primitive values', color: 'aqua' },
           { number: '75', label: 'semantic tokens: brand, surface, text, feedback, border', color: 'coral' },
@@ -373,5 +414,150 @@ export const caseStudies: CaseStudy[] = [
       { href: '/ux-ui-design/one-system-three-state-sites/', title: 'One system, three state sites', client: 'Design system extension', relationship: 'Where this system went next' },
     ],
     next: { label: 'Next case study', href: '/ux-ui-design/one-system-three-state-sites/' },
+  },
+  {
+    area: 'art-creative-direction', areaLabel: 'Art/Creative Direction', slug: 'modernizing-idaho-gov',
+    title: 'Modernizing idaho.gov', eyebrow: 'State website modernization', subtitle: 'Art & creative direction',
+    intro: 'The ask was to modernize idaho.gov. The opportunity was to rethink what the site was for: not a place where information lives, but a trusted path to it, with a visual language and design system the rest of the state could build on.',
+    description: 'How Don S. Elliott led the direction of idaho.gov’s redesign: a directory instead of a second copy, and a visual language drawn from Idaho itself.',
+    hero: { slides: [
+      { src: img('modern-slide-1'), alt: 'The previous idaho.gov home page, with a photo of the Idaho State Capitol.' },
+      { src: img('modern-slide-2'), alt: idahoAlt.hero },
+    ] },
+    facts: [
+      { label: 'Role', value: 'Lead UX/UI Designer: set the experience direction, led research and information architecture, partnered with stakeholders on sign-off' },
+      { label: 'Organization', value: 'Idaho Office of Information Technology Services (ITS), Office of the Governor' },
+      { label: 'Timeframe', value: '6 months' },
+      { label: 'Team', value: '4 internal (UX/UI Lead, Lead Developer, Project Manager, QA) · 2 collaborators (ITS)' },
+    ],
+    gallery: [
+      { src: img('idaho-ds-hero'), alt: idahoAlt.hero, fit: 'contain' },
+      { src: img('modern-gallery-2'), alt: 'An idaho.gov listing page with photo cards, shown on a laptop.' },
+      { src: img('modern-gallery-3'), alt: 'An idaho.gov page with a map of Idaho, shown on a laptop.' },
+      { src: img('modern-gallery-4'), alt: idahoAlt.tokens },
+    ],
+    chapters: [
+      ch('The challenge', 'Information that kept drifting out of date', [
+        p('The ask was to “modernize” idaho.gov: a visual refresh, and a rebuild on a CMS so the team could maintain it more easily. Underneath that was a content problem. Much of what lived on idaho.gov also lived on agency and department sites, and the two kept drifting apart. Keeping them aligned depended on a process and on coordination between ITS, which maintained idaho.gov, and whichever agency or department changed its own site, so the same information often lived in two places and was rarely current in both.'),
+        p('Research surfaced the rest. People were calling and filling out contact forms because they couldn’t find answers. When I watched them use the site, they’d start in the mega menu, get lost in confusing labels and items listed in more than one place, give up, and turn to search. A survey and user interviews revealed something bigger: **most people never started at idaho.gov at all. They went straight to Google**.'),
+        callout('The real problem', 'Two copies of everything, and every change depended on an agency and ITS coordinating.'),
+      ]),
+      ch('Point of view', 'A path to information, not the place it lives', [
+        p('The brief treated idaho.gov as a place where information lived. I came to see it as a directory. If the site’s job was to get people to the agency or department that owned the answer, there would be one source of truth instead of two, and keeping it current would sit with the people who own it. **Nearly every path through idaho.gov should end with someone leaving it**, on the right site.'),
+        p('Research also told me who that path was for. Most people bypass idaho.gov for Google. But **people 50 and older**, in analytics and in interviews, start there on purpose. **They trust it the way they trust their go-to news source, and they expect it to point them somewhere accurate**.'),
+        p('The idea met very little pushback, and designing for that trust shaped everything that followed.'),
+        callout('The decision', 'Stop storing information. Start routing to it.'),
+      ]),
+      ch('Direction', 'A visual language drawn from Idaho itself', [
+        p('I started with color, and with accessibility. I built a large mood board of Idaho’s geology, wildlife, plants and wildflowers and looked for the colors that kept repeating: deep stone and mineral tones, lifted by prairie grass and spring flora. The anchor became Sapphire Blue, borrowed from a gemstone color in the Idaho Department of Commerce’s branding. A set of purples gave IDA, the site’s AI assistant, a color of her own. Every pairing I approved met WCAG 2.1 AA, and about two-thirds reached AAA.'),
+        { t: 'swatches', label: 'idaho.gov color palette', items: idahoSwatches },
+        p('For type, I ran a word exercise with stakeholders to name the spirit of Idaho and its people: **approachable, trustworthy, personable, dependable, down-to-earth, firm**. Those words chose the typefaces. Podkova carries headlines and callouts: familiar with a twist, nearly serifed, sound and solid. Schibsted Grotesk carries everything else, legible across a full range of weights. To extend that feel into the icons, I chose IBM’s Carbon set, a deliberate complement to Podkova: familiar in form, with the same subtle, sharp edge.'),
+        image('modern-spacing', 'The idaho.gov spacing scale: nested squares from 4px up to 128px.', { width: 580, lightbox: 'Spacing grid' }),
+        p('Everything sits on a 36px grid, so even the smallest interactive target is 12px larger than the accessibility minimum, which matters for an audience that skews older. States never rely on color alone. Hover changes size or weight, links in body text are heavier and underlined, disabled items are struck through rather than dimmed, and focus states are designed for people with low vision.'),
+        p('Photography is cropped to look punched out behind the content, as if you’re holding the site up like a pane of glass and looking through windows to Idaho’s landscapes. Any image that carries information opens in a lightbox so it can be studied up close.'),
+        image('modern-frame-of-reference', 'A person holds a framed photo of an Idaho forest in front of a matching forest, the “frame of reference” concept for the redesign.', { lightbox: 'Frame of reference' }),
+        callout('The aim', 'A visual language that’s unmistakably Idaho, with accessibility as the starting point, not the finish line.'),
+      ]),
+      ch('Bringing people along', 'Aligned with ITS, in step with our team', [
+        p('Two stakeholders from ITS had the authority to approve the direction. We met every week and talked often in between, and I brought them into the work rather than presenting finished answers. Many of our biggest decisions started with an exercise we did together: card sorting to reshape the information architecture, 20-second gut tests on a set of state sites I curated to focus their reactions on specific design questions, side-by-side comparisons to find clear, on-point navigation labels, and the word exercise that chose the typefaces.'),
+        p('Within our own team at In Time Tec, I worked just as closely with our lead developer, whose experience made the work better. When either of us saw an interaction that could be better for users and for the build, we’d design it out and bring it to the stakeholders before changing anything. On the page that maps the three branches of state government, he noticed each expandable label did two things: the plus or minus expanded the hierarchy, and the label itself opened its own page. My design didn’t distinguish the two, so we added a distinct hover state that made both actions obvious. I also worked with QA through the accessibility audit, so any fixes stayed true to the experience we’d designed.'),
+        p('Not every call went my way. Knowing how heavily visitors leaned on search, I designed a full search experience, and ITS loved it, but it was cut for budget. I finished the UI and the full experience anyway so it’s ready when funding allows. In the meantime, the cleaner information architecture and IDA carry the load.'),
+        p('The biggest disagreement was over a font-size control, standard on ITS sites. I argued against it: the type already met accessibility standards, every browser can enlarge text, and the button added noise to an interface I was working hard to simplify. ITS insisted. I made my case, ITS made the call, and we built it.'),
+        callout('In their words', 'ITS told our leadership they’d enjoyed the partnership so much they weren’t ready for it to wrap up.'),
+      ]),
+      ch('The work', 'Bringing the direction to life', [
+        p('Those choices became a design system: color, type, spacing, and components, with clear rules for using them, built to scale well beyond idaho.gov. The full build has its own story in the [design system case study](/ux-ui-design/idaho-gov-design-system/).'),
+        p('IDA, the site’s AI assistant built on Microsoft Copilot, gave visitors a third way to find answers, alongside navigation and search. I designed her interface and gave her a personality to match. Her name nods to Idaho, and her avatar is a star garnet, the state gem, a nod to the Gem State. The plan is for IDA to appear on other state sites as budgets allow, so she becomes a familiar face wherever Idaho shows up online.'),
+        image('modern-ida', 'Three screens of IDA, the idaho.gov AI assistant, answering visitors’ questions in a chat window.', { ratio: '773 / 2046', mobile: 'modern-ida-mobile' }),
+        { t: 'links', label: 'Go deeper', links: [
+          { href: '/ux-ui-design/idaho-gov-design-system/', label: 'State of Idaho Design System' },
+          { href: 'https://idaho.gov/', label: 'Explore idaho.gov' },
+        ] },
+      ]),
+      ch('Outcome', 'Smaller site, wider reach', [
+        p('The design system now runs on three Idaho state sites, and our development team was brought in to improve ITS’s boilerplate WordPress theme, the starting point for every new ITS site. The site itself went from about 93 pages to the mid-30s, with every answer within three clicks. And the accessibility audit asked for very few changes, because accessibility was built in from the first color decision.'),
+        { t: 'stats', items: [
+          { number: '3', label: 'state sites built on the design system', color: 'aqua' },
+          { number: '~60%', label: 'fewer pages (about 93 to the mid-30s)', color: 'coral' },
+          { number: '2/3', label: 'of approved color pairings reach AAA', color: 'aqua' },
+        ] },
+        callout('What it proves', 'The best measure of direction is what keeps getting built on it.'),
+      ]),
+    ],
+    related: [
+      { href: '/ux-ui-design/idaho-gov-design-system/', title: 'State of Idaho Design System', client: 'State website modernization', relationship: 'Same project, as a UX/UI case study' },
+      { href: '/ux-ui-design/one-system-three-state-sites/', title: 'One system, three state sites', client: 'Design system extension', relationship: 'The same system, on other state sites' },
+    ],
+    next: { label: 'Next case study', href: '/art-creative-direction/building-narwhal/' },
+  },
+  {
+    area: 'ux-ui-design', areaLabel: 'UX/UI Design', slug: 'one-system-three-state-sites',
+    title: 'One system, three state sites', eyebrow: 'Design system extension', subtitle: 'UX/UI design',
+    intro: 'A system’s real test is whether it can flex, evolve, and carry more than one project. I extended the idaho.gov design system to two more state sites, the Idaho Office of the State Board of Education and the Idaho Public Charter School Commission, built at the same time in about half the time.',
+    description: 'How Don S. Elliott extended the idaho.gov design system to two more Idaho state sites, built at the same time in about half the time.',
+    hero: { windowWidth: 493, slides: [
+      { src: img('one-slide-1'), alt: 'The redesigned Idaho State Board of Education home page on a laptop.' },
+      { src: img('one-slide-2'), alt: idahoAlt.hero },
+      { src: img('one-slide-3'), alt: 'The redesigned Idaho Public Charter School Commission home page on a laptop.' },
+    ] },
+    facts: [
+      { label: 'Role', value: 'Lead UX/UI Designer and Project Manager: proposed the reuse, extended the design system, designed page templates and new components' },
+      { label: 'Organization', value: 'Idaho Office of the State Board of Education (OSBE) · Idaho Public Charter School Commission (IPCSC)' },
+      { label: 'Timeframe', value: 'About 3 months, both sites' },
+      { label: 'Team', value: '3 internal (Lead UX/UI Designer & PM, Lead Developer, Platform Specialist) · 2 collaborators (OSBE, IPCSC)' },
+    ],
+    chapters: [
+      ch('The opportunity', 'A system ready for its next brand', [
+        p('OSBE’s site was WordPress in name only. Parts still ran on dated legacy systems, much of the content was in PDFs that couldn’t be searched, and nothing sat underneath it as a system. A new set of brand standards existed, but it had never been turned into tokens or components, and there were no analytics to show where people struggled.'),
+        p('Neither OSBE nor IPCSC asked for the idaho.gov design system. I suggested it. A second project would let us refine the system, find its gaps, and prove it could carry a brand other than its own. If it could, every state site after it would start ahead.'),
+        callout('The bet', 'If the system could carry a new brand, every state site after it would start ahead.'),
+      ]),
+      ch('Mapping before building', 'From 115 pages to 94', [
+        p('Before any system work, I mapped every page of the existing site with a ScreamingFrog crawl. With Claude, I turned that map into a virtual subject-matter expert I could question as I made decisions about user flows and the information architecture.'),
+        p('Then I brought in a page-decision tool I’d built for an earlier project. It gave stakeholders one place to review the sitemap and mark each page keep, merge, archive, or move. Working through it together took the site from 115 pages to 94, clearing out what was outdated or redundant before we designed anything to serve what remained.'),
+        callout('Why first', 'Cleaning up the content first meant the system was built for the site that remained.'),
+      ]),
+      ch('A new brand on the same foundation', 'Swapping the primitives', [
+        p('Adapting the system came down to its primitives. OSBE was in the middle of a rebrand, so I swapped idaho.gov’s base colors and type for the new brand specs, and everything built on top of them followed.'),
+        p('That’s where I found a problem. Two or three mid-range colors in the new palette couldn’t pass WCAG 2.1 AA contrast in any combination. I ran every color through contrast testing and through simulations of each type of color blindness, then worked with the team creating the brand on darker versions that passed. I wrote rules for where each color could be used, so the palette stayed accessible after we handed it off.'),
+        image('one-palette', 'The OSBE color palette tested for WCAG contrast and color-blindness simulations, each color paired with its passing combinations.'),
+        callout('What held', 'Spacing, sizing, corner radius, elevation, and the curved image crops all carried over untouched.'),
+      ]),
+      ch('Extending the system', 'New patterns, same rules', [
+        p('OSBE needed things idaho.gov didn’t, so the system grew: a filter bar, a sidebar info block, an events carousel, and new hover states. The hover states give linked text inside information cards a life of its own, separate from the card’s hover, so those links draw more attention and are easier to use. Every new piece was built from the existing foundations, so it reads as part of the same family.'),
+        p('IPCSC shared OSBE’s look almost exactly. It had its own content and far simpler needs, so it came together almost entirely from what we had already built. Our OSBE stakeholder made a few changes to where information lived in the navigation. She knew her content best, and streamlining the information architecture again reduced the page count.'),
+        image('one-components-1', 'New components for OSBE: a breadcrumb and filter bars for searching and sorting content.'),
+        image('one-components-2', 'New components for OSBE: an upcoming events carousel and a sidebar information block.'),
+        callout('New in the system', 'Filter bar · sidebar info block · events carousel · linked-text hover states'),
+      ]),
+      ch('Design and code in sync', 'Figma and a working prototype, one source of truth', [
+        p('Alongside Figma, I built a local React prototype and kept the two in sync through Claude, connected over MCP. A change to a token or component in Figma could be pushed down into the prototype, and a change in the prototype could be pushed back up.'),
+        p('Every component referenced the token layer instead of a hardcoded value, so one edit carried across buttons, cards, tags, inputs, accordions, and sidebar resources, in both Figma and the prototype, for both brands.'),
+        p('The prototype also became the spec. Our WordPress developers could see every hover state, every responsive behavior, and every edge case working, instead of inferring them from static comps. Changes were discussed, approved, and pushed the same way, so developers always built against something real.'),
+        image('one-build-flow', 'The build flow: designs in Figma, through Claude using MCP, to a React prototype, then to a WordPress site.'),
+        callout('What it changed', 'Fewer manual re-implementations, faster consistency across every instance, and no screen-by-screen touch-ups.'),
+      ]),
+      ch('Built for the people who run it', 'Templates instead of one-off pages', [
+        p('Unlike idaho.gov, OSBE would maintain its own site, a WordPress theme hosted by ITS. So I designed page templates flexible enough for OSBE’s admins to build new pages and grow the site on their own, without a designer in the loop. Once trained, they could make everyday edits that developers would otherwise have had to keep absorbing after handoff.'),
+        { t: 'slider', label: 'OSBE page templates', items: WIREFRAMES },
+        p('Policy-makers were the other audience. They came for quick answers, but most of what they needed lived in PDFs that couldn’t be searched. Our development team automated a system to digitize and index those documents, so they can now be found.'),
+        callout('Who it serves', 'Admins who build pages, and policy-makers who need answers fast.'),
+      ]),
+      ch('Outcome', 'Two sites in half the time', [
+        p('Both sites came together in about three months, half the time idaho.gov took on its own, because the design system and page templates did much of the work. One token and component architecture now runs two more state properties, each with its own brand on top, and token changes made in Figma carry through to the WordPress build the same way.'),
+        p('Stakeholders love the new look, and they’re hearing positive feedback on the layout and on how much easier the documents are to reach. The admins say maintaining their sites is significantly easier and faster.'),
+        { t: 'stats', items: [
+          { number: '2', label: 'state sites built at the same time', color: 'aqua' },
+          { number: '3', label: 'months for both, half of idaho.gov’s timeline', color: 'coral' },
+          { number: '94', label: 'down from 115 pages after a shared keep, merge, archive or move review', color: 'aqua' },
+        ] },
+        callout('What it proves', 'A design system is only as good as its second project.'),
+      ]),
+    ],
+    related: [
+      { href: '/ux-ui-design/idaho-gov-design-system/', title: 'State of Idaho Design System', client: 'State website modernization', relationship: 'The system this builds on' },
+      { href: '/art-creative-direction/modernizing-idaho-gov/', title: 'Modernizing idaho.gov', client: 'State website modernization', relationship: 'The direction behind the original' },
+    ],
+    next: { label: 'Next case study', href: '/ux-ui-design/navigation-within-a-thumbs-reach/' },
   },
 ];

@@ -1,0 +1,48 @@
+---
+// Case study color palette (Figma "Grid · Color palette"): live-text swatches, 184px square and 12px apart,
+// four across on desktop. On mobile (Figma "Gallery · Color palette") they're 160px cards in a sideways
+// slider that bleeds to the screen edges and fades there. Each names the color with its CMYK, RGB and HEX values, set in
+// cream on dark colors and charcoal on light ones. Swatch colors are the client's, so they don't change with
+// the theme; very light swatches get a hairline so they hold their edge on the cream page.
+export interface Swatch { name: string; cmyk: string; rgb: string; hex: string; fill: string; ink: 'light' | 'dark'; outline?: boolean }
+interface Props { swatches: Swatch[]; label: string }
+const { swatches, label } = Astro.props;
+---
+<div class="swatches-wrap">
+<ul class="swatches" aria-label={label} tabindex="0">
+  {swatches.map((s) => (
+    <li class:list={['swatch', `swatch--${s.ink}`, s.outline && 'swatch--outline']} style={`--swatch: ${s.fill}`}>
+      <p class="swatch__name t-body-lg-strong">{s.name}</p>
+      <dl class="swatch__values t-body-sm">
+        <div><dt>CMYK:</dt><dd>{s.cmyk}</dd></div>
+        <div><dt>RGB:</dt><dd>{s.rgb}</dd></div>
+        <div><dt>HEX:</dt><dd>{s.hex}</dd></div>
+      </dl>
+    </li>
+  ))}
+</ul>
+</div>
+
+<style>
+  .swatches-wrap { min-inline-size: 0; margin-inline: calc(-1 * var(--layout-page-margin)); }
+  .swatches {
+    display: flex; gap: 12px; margin: 0; padding: 0 var(--layout-page-margin); list-style: none;
+    overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; scroll-padding-inline: var(--layout-page-margin);
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--layout-page-margin), #000 calc(100% - var(--layout-page-margin)), transparent);
+    mask-image: linear-gradient(to right, transparent, #000 var(--layout-page-margin), #000 calc(100% - var(--layout-page-margin)), transparent);
+  }
+  .swatches::-webkit-scrollbar { display: none; }
+  .swatches:focus-visible { outline-offset: -3px; }
+  .swatch { flex: 0 0 160px; display: grid; align-content: start; gap: 10px; padding: 12px; background: var(--swatch); scroll-snap-align: start; }
+  .swatch--light { color: var(--color-text-on-lightbox); }
+  .swatch--dark { color: var(--color-text-on-aqua); }
+  .swatch--outline { box-shadow: inset 0 0 0 1px rgb(42 40 37 / 0.18); }
+  .swatch p, .swatch dl, .swatch dd { margin: 0; }
+  /* Figma: labels Body/SM; values in SemiBold at 130% line height. */
+  .swatch dd { font-weight: 600; line-height: 1.3; }
+  @media (min-width: 1024px) {
+    .swatches-wrap { margin-inline: 0; }
+    .swatches { display: grid; grid-template-columns: repeat(4, 184px); padding: 0; overflow: visible; -webkit-mask-image: none; mask-image: none; }
+    .swatch { aspect-ratio: 1; gap: 12px; padding: 12px 15px; }
+  }
+</style>
