@@ -6,16 +6,16 @@
 import type { ImageMetadata } from 'astro';
 import Photo from './Photo.astro';
 // `ratio` and `fit` set a fixed frame (as in Figma) instead of the image's own shape. `lightbox` makes the image a
-// button that opens a lightbox (data-lightbox-open).
+// button that opens a lightbox (data-lightbox-open). `width` caps an image narrower than the column (Figma 580).
 interface Props {
   src: ImageMetadata; darkSrc?: ImageMetadata; alt: string; caption?: string; sizes?: string; loading?: 'lazy' | 'eager';
-  ratio?: string; fit?: 'contain' | 'cover'; lightbox?: { id: string; index?: number };
+  ratio?: string; fit?: 'contain' | 'cover'; lightbox?: { id: string; index?: number }; width?: number;
 }
-const { src, darkSrc, alt, caption, sizes = '(min-width: 1024px) 773px, calc(100vw - 68px)', loading, ratio, fit = 'contain', lightbox } = Astro.props;
+const { src, darkSrc, alt, caption, sizes = '(min-width: 1024px) 773px, calc(100vw - 68px)', loading, ratio, fit = 'contain', lightbox, width } = Astro.props;
 const Wrap = lightbox ? 'button' : 'div';
 const wrapAttrs = lightbox ? ({ type: 'button', 'aria-haspopup': 'dialog', 'data-lightbox-open': lightbox.id, 'data-index': lightbox.index ?? 0 } as const) : {};
 ---
-<figure class="crop-image">
+<figure class="crop-image" style={width ? `max-inline-size: ${width}px` : undefined}>
   <div class="crop-image__frame">
     <Wrap class:list={['crop-image__plate', darkSrc && 'crop-image__plate--themed', ratio && 'crop-image__plate--fixed', lightbox && 'crop-image__open']}
       style={ratio ? `--plate-ratio: ${ratio}; --plate-fit: ${fit}` : undefined} {...wrapAttrs}>

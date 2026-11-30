@@ -1,0 +1,61 @@
+---
+// Case study slider (Figma "Slider viewport · Page templates"): a row of 240 x 300 wireframes with captions
+// that scrolls sideways across the full width of the page. At rest the first card lines up with the chapter
+// body; scrolled cards fade out at both edges of the window. Scrolls with a trackpad, touch, or the arrow keys
+// once focused.
+import type { ImageMetadata } from 'astro';
+import Photo from './Photo.astro';
+interface Props { label: string; items: { src: ImageMetadata; alt: string; caption: string }[] }
+const { label, items } = Astro.props;
+---
+<div class="tslider" data-tslider>
+  <section class="tslider__row" aria-label={label} tabindex="0">
+    <ul>
+    {items.map((it) => (
+      <li>
+        <figure class="tslider__item">
+          <div class="tslider__frame"><Photo src={it.src} alt={it.alt} sizes="(min-width: 1024px) 240px, 200px" /></div>
+          <figcaption class="t-body-sm">{it.caption}</figcaption>
+        </figure>
+      </li>
+    ))}
+    </ul>
+  </section>
+</div>
+
+<script>
+  // Measure how far the chapter body sits from each edge of the window, so the row can bleed out to both edges
+  // while its first card still starts in line with the text.
+  const sliders = document.querySelectorAll<HTMLElement>('[data-tslider]');
+  const measure = () => sliders.forEach((s) => {
+    const host = s.parentElement!.getBoundingClientRect();
+    const width = document.documentElement.clientWidth;
+    s.style.setProperty('--bleed-start', `${Math.max(0, host.left)}px`);
+    s.style.setProperty('--bleed-end', `${Math.max(0, width - host.right)}px`);
+  });
+  if (sliders.length) { measure(); new ResizeObserver(measure).observe(document.documentElement); }
+</script>
+
+<style>
+  .tslider { min-inline-size: 0; --fade: min(120px, var(--bleed-start, 34px)); margin-inline: calc(-1 * var(--bleed-start, 34px)) calc(-1 * var(--bleed-end, 34px)); }
+  .tslider__row {
+    padding: 16px var(--bleed-end, 34px) 0 var(--bleed-start, 34px);
+    overflow-x: auto; scrollbar-width: none; scroll-padding-inline: var(--bleed-start, 34px);
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent);
+    mask-image: linear-gradient(to right, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent);
+  }
+  .tslider__row ul { display: flex; gap: 16px; margin: 0; padding: 0; list-style: none; inline-size: max-content; }
+  .tslider__row::-webkit-scrollbar { display: none; }
+  .tslider__row:focus-visible { outline-offset: -3px; }
+  .tslider__item { display: grid; gap: 12px; inline-size: 200px; margin: 0; }
+  .tslider__frame { position: relative; block-size: 250px; overflow: clip; background: var(--color-bg-image-plate); }
+  .tslider__frame::after { content: ''; position: absolute; inset: 0; box-shadow: inset 0 0 0 1px rgb(42 40 37 / 0.18); pointer-events: none; }
+  .tslider__frame :global(img) { inline-size: 100%; block-size: auto; mix-blend-mode: multiply; }
+  .tslider__item figcaption { color: var(--color-text-primary); }
+  /* Desktop: 240 x 300 cards, 24px apart. Mobile (Figma): 200 x 250, 16px apart. */
+  @media (min-width: 1024px) {
+    .tslider__row ul { gap: 24px; }
+    .tslider__item { inline-size: 240px; }
+    .tslider__frame { block-size: 300px; }
+  }
+</style>

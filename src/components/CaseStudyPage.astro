@@ -12,6 +12,8 @@ import Callout from './Callout.astro';
 import CropMarkImage from './CropMarkImage.astro';
 import CropSlideshow from './CropSlideshow.astro';
 import StatCircle from './StatCircle.astro';
+import SwatchGrid from './SwatchGrid.astro';
+import TemplateSlider from './TemplateSlider.astro';
 import RelatedRow from './RelatedRow.astro';
 import EdgeTab from './EdgeTab.astro';
 import Photo from './Photo.astro';
@@ -55,7 +57,7 @@ const imageLightboxes = s.chapters.flatMap((c) => c.blocks).filter((b): b is Ext
         <ul>
           {s.gallery.map((g, i) => (
             <li><button type="button" class="cs-gallery__open" aria-haspopup="dialog" data-lightbox-open={lb} data-index={i}>
-              <Photo src={g.src} alt={g.alt} sizes="(min-width: 1024px) 590px, 300px" />
+              <Photo src={g.src} alt={g.alt} sizes="(min-width: 1024px) 590px, 300px" class={g.fit === 'contain' ? 'is-contained' : undefined} />
             </button></li>
           ))}
         </ul>
@@ -69,7 +71,10 @@ const imageLightboxes = s.chapters.flatMap((c) => c.blocks).filter((b): b is Ext
           {c.blocks.map((b) => {
             if (b.t === 'p') return <p class="t-body-md cs-p" set:html={rich(b.text)} />;
             if (b.t === 'callout') return <Callout label={b.label} text={b.text} />;
-            if (b.t === 'image') return <CropMarkImage src={b.src} alt={b.alt} sizes={bodySizes} ratio={b.ratio} fit={b.fit} lightbox={b.lightbox ? { id: `${lb}-${slug(b.lightbox)}` } : undefined} />;
+            if (b.t === 'links') return <Callout label={b.label} links={b.links} />;
+            if (b.t === 'swatches') return <SwatchGrid label={b.label} swatches={b.items} />;
+            if (b.t === 'slider') return <TemplateSlider label={b.label} items={b.items} />;
+            if (b.t === 'image') return <CropMarkImage src={b.src} alt={b.alt} sizes={bodySizes} ratio={b.ratio} fit={b.fit} width={b.width} lightbox={b.lightbox ? { id: `${lb}-${slug(b.lightbox)}` } : undefined} />;
             return (
               <div class="cs-stats">
                 {b.items.map((st) => <StatCircle number={st.number} label={st.label} color={st.color} compact={st.compact} />)}
@@ -123,9 +128,10 @@ const imageLightboxes = s.chapters.flatMap((c) => c.blocks).filter((b): b is Ext
   .cs-gallery li { inline-size: 300px; scroll-snap-align: start; scroll-margin-inline-start: var(--gutter); }
   .cs-gallery__open { display: block; inline-size: 100%; aspect-ratio: var(--gallery-ratio, 4 / 3); padding: 0; border: 0; background: var(--color-bg-image-plate); cursor: zoom-in; overflow: clip; }
   .cs-gallery__open :global(img) { inline-size: 100%; block-size: 100%; object-fit: cover; }
+  .cs-gallery__open :global(img.is-contained) { object-fit: contain; }
 
   .cs-chapter { display: grid; gap: 20px; padding: 64px var(--gutter) 0; scroll-margin-block-start: 64px; }
-  .cs-chapter__body { display: grid; gap: 24px; min-inline-size: 0; }
+  .cs-chapter__body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; min-inline-size: 0; }
   .cs-p { margin: 0; color: var(--color-text-secondary); }
   .cs-p :global(a) { color: var(--color-text-primary); }
   .cs-p :global(strong) { color: var(--color-text-primary); }
