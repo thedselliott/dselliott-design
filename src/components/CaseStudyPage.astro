@@ -1,0 +1,149 @@
+---
+// Case study (Figma "… · Case study — …"): back tab to the area; the opening (eyebrow, title, area tag and
+// intro beside the hero slideshow or image); "At a glance" facts; an optional 2 x 2 gallery that opens a
+// lightbox; chapters (Chapter Head beside the body of paragraphs, callouts, crop-mark images and stat
+// circles); related work; and a forward tab to the next case study. A section indicator tracks the chapters.
+import Site from '../layouts/Site.astro';
+import Eyebrow from './Eyebrow.astro';
+import Rule from './Rule.astro';
+import Facts from './Facts.astro';
+import ChapterHead from './ChapterHead.astro';
+import Callout from './Callout.astro';
+import CropMarkImage from './CropMarkImage.astro';
+import CropSlideshow from './CropSlideshow.astro';
+import StatCircle from './StatCircle.astro';
+import RelatedRow from './RelatedRow.astro';
+import EdgeTab from './EdgeTab.astro';
+import Photo from './Photo.astro';
+import Lightbox from './Lightbox.astro';
+import SectionIndicator from './SectionIndicator.astro';
+import { rich } from '../lib/rich';
+import type { CaseStudy } from '../data/case-studies';
+interface Props { study: CaseStudy }
+const { study: s } = Astro.props;
+const lb = `lb-${s.slug}`;
+const bodySizes = '(min-width: 1024px) 773px, calc(100vw - 68px)';
+---
+<Site title={`${s.title} | Don S. Elliott`} description={s.description} back={{ label: s.areaLabel, href: `/${s.area}/` }}>
+  <article class="case-study" aria-labelledby="case-study-title">
+    <header class="cs-opening">
+      <div class="cs-opening__text">
+        <hgroup class="cs-opening__head">
+          <Eyebrow text={s.eyebrow} />
+          <h1 class="t-page-title" id="case-study-title">{s.title}</h1>
+          <p class="cs-opening__tag"><span aria-hidden="true">•</span>&nbsp;&nbsp;<span class="t-body-md-bold">{s.subtitle}</span></p>
+        </hgroup>
+        <p class="cs-opening__intro t-body-md">{s.intro}</p>
+      </div>
+      <div class="cs-opening__media">
+        {'slides' in s.hero
+          ? <CropSlideshow images={s.hero.slides} label={`${s.title}: images`} windowWidth={s.hero.windowWidth} sizes="(min-width: 1024px) 548px, calc(100vw - 100px)" />
+          : <div class="cs-opening__image"><Photo src={s.hero.image.src} alt={s.hero.image.alt} sizes="(min-width: 1024px) 580px, calc(100vw - 68px)" loading="eager" /></div>}
+      </div>
+    </header>
+
+    <section class="cs-glance" aria-label="At a glance">
+      <Rule emphasis="subtle" />
+      <Facts facts={s.facts} />
+    </section>
+
+    {s.gallery && (
+      <section class="cs-gallery" aria-label={`${s.title}: gallery`} tabindex="0">
+        <ul>
+          {s.gallery.map((g, i) => (
+            <li><button type="button" class="cs-gallery__open" aria-haspopup="dialog" data-lightbox-open={lb} data-index={i}>
+              <Photo src={g.src} alt={g.alt} sizes="(min-width: 1024px) 590px, 300px" />
+            </button></li>
+          ))}
+        </ul>
+      </section>
+    )}
+
+    {s.chapters.map((c) => (
+      <section class="cs-chapter" id={c.id} aria-labelledby={`${c.id}-title`}>
+        <div class="cs-chapter__head"><ChapterHead eyebrow={c.name} title={c.title} id={`${c.id}-title`} /></div>
+        <div class="cs-chapter__body">
+          {c.blocks.map((b) => {
+            if (b.t === 'p') return <p class="t-body-md cs-p" set:html={rich(b.text)} />;
+            if (b.t === 'callout') return <Callout label={b.label} text={b.text} />;
+            if (b.t === 'image') return <CropMarkImage src={b.src} alt={b.alt} sizes={bodySizes} />;
+            return (
+              <div class="cs-stats">
+                {b.items.map((st) => <StatCircle number={st.number} label={st.label} color={st.color} compact={st.compact} />)}
+              </div>
+            );
+          })}
+        </div>
+      </section>
+    ))}
+
+    {s.related.length > 0 && (
+      <section class="cs-related" aria-labelledby="related-title">
+        <h2 class="t-heading-h2" id="related-title">Related work</h2>
+        <Rule />
+        <div class="cs-related__list">
+          {s.related.map((r) => <RelatedRow href={r.href} title={r.title} client={r.client} relationship={r.relationship} />)}
+        </div>
+      </section>
+    )}
+
+    {s.next && <div class="cs-next"><EdgeTab href={s.next.href} label={s.next.label} direction="forward" /></div>}
+  </article>
+
+  <div class="cs-indicator"><SectionIndicator sections={s.chapters.map((c) => ({ id: c.id, label: c.name }))} label="Chapters" /></div>
+
+  {s.gallery && <Lightbox id={lb} label={`${s.title} gallery`} items={s.gallery.map((g) => ({ src: g.src, alt: g.alt, title: s.title }))} />}
+</Site>
+
+<style>
+  .case-study { --gutter: var(--layout-page-margin); }
+  /* Opening: image first on mobile; text and media side by side (580 each) on desktop. */
+  .cs-opening { display: flex; flex-direction: column-reverse; gap: 24px; padding: 20px var(--gutter) 40px; }
+  .cs-opening__text { display: grid; gap: 16px; align-content: start; }
+  .cs-opening__head { display: grid; gap: 6px; margin: 0; justify-items: start; }
+  .cs-opening__head h1, .cs-opening__head p, .cs-opening__intro { margin: 0; }
+  .cs-opening__tag { color: var(--color-decorative-ink); font-weight: 300; font-size: 15px; line-height: 1.6; }
+  .cs-opening__tag .t-body-md-bold { font-size: 16px; }
+  .cs-opening__intro { color: var(--color-text-secondary); }
+  .cs-opening__image :global(img) { inline-size: 100%; block-size: auto; aspect-ratio: 580 / 478; object-fit: cover; }
+
+  .cs-glance { display: grid; gap: 20px; padding: 0 var(--gutter) 48px; }
+
+  /* Gallery: a sideways slider of 300 x 225 images on mobile, a 2 x 2 grid of 590 x 443 on desktop. */
+  .cs-gallery { overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; padding-block-end: 24px; }
+  .cs-gallery::-webkit-scrollbar { display: none; }
+  .cs-gallery:focus-visible { outline-offset: -3px; }
+  .cs-gallery ul { display: flex; gap: 12px; margin: 0; padding: 0 var(--gutter); list-style: none; inline-size: max-content; }
+  .cs-gallery li { inline-size: 300px; scroll-snap-align: start; scroll-margin-inline-start: var(--gutter); }
+  .cs-gallery__open { display: block; inline-size: 100%; aspect-ratio: 4 / 3; padding: 0; border: 0; background: var(--color-bg-image-plate); cursor: zoom-in; overflow: clip; }
+  .cs-gallery__open :global(img) { inline-size: 100%; block-size: 100%; object-fit: cover; }
+
+  .cs-chapter { display: grid; gap: 20px; padding: 64px var(--gutter) 0; scroll-margin-block-start: 64px; }
+  .cs-chapter__body { display: grid; gap: 24px; min-inline-size: 0; }
+  .cs-p { margin: 0; color: var(--color-text-secondary); }
+  .cs-p :global(a) { color: var(--color-text-primary); }
+  .cs-p :global(strong) { color: var(--color-text-primary); }
+  .cs-stats { display: flex; flex-wrap: wrap; gap: 24px; justify-content: center; }
+
+  .cs-related { display: grid; gap: 16px; padding: 64px var(--gutter) 0; }
+  .cs-related h2 { margin: 0; }
+  .cs-next { display: flex; justify-content: flex-end; padding: 64px 0 48px; }
+  .case-study:not(:has(.cs-next)) { padding-block-end: 64px; }
+
+  .cs-indicator { position: fixed; z-index: 20; inset-inline-end: 11px; inset-block-end: 68px; }
+
+  @media (min-width: 1024px) {
+    :global(main:has(.case-study)) { padding-block-start: 104px; }
+    .cs-opening { flex-direction: row; align-items: center; gap: 40px; padding: 90px var(--gutter) 56px; }
+    .cs-opening > * { flex: 1 1 0; min-inline-size: 0; }
+    .cs-glance { padding-block-end: 64px; }
+    .cs-gallery { overflow: visible; padding: 0 var(--gutter) 32px; }
+    .cs-gallery ul { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; padding: 0; inline-size: auto; }
+    .cs-gallery li { inline-size: auto; }
+    .cs-chapter { grid-template-columns: 387fr 773fr; gap: 40px; align-items: start; padding-block-start: 120px; scroll-margin-block-start: 0; }
+    .cs-related { padding-block-start: 120px; }
+    .cs-next { padding-block: 96px 48px; }
+    .case-study:not(:has(.cs-next)) { padding-block-end: 0; }
+    .cs-indicator { inset-inline-end: 40px; inset-block-end: 40px; }
+  }
+</style>
