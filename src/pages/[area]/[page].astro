@@ -1,0 +1,15 @@
+---
+// Every page under an area: collections and case studies share the /area/page/ pattern.
+import CollectionPage from '../../components/CollectionPage.astro';
+import CaseStudyPage from '../../components/CaseStudyPage.astro';
+import { collections, type Collection } from '../../data/collections';
+import { caseStudies, type CaseStudy } from '../../data/case-studies';
+export function getStaticPaths() {
+  return [
+    ...collections.map((collection) => ({ params: { area: collection.area, page: collection.slug }, props: { collection } })),
+    ...caseStudies.map((study) => ({ params: { area: study.area, page: study.slug }, props: { study } })),
+  ];
+}
+const { collection, study } = Astro.props as { collection?: Collection; study?: CaseStudy };
+---
+{collection ? <CollectionPage collection={collection} /> : <CaseStudyPage study={study!} />}
