@@ -48,7 +48,11 @@ const { id, title, tagline, skills, action, image, imageSide } = Astro.props;
   .home-section__skills li::before { content: '•'; color: var(--color-decorative-ink); font-weight: 400; }
 
   @media (min-width: 1024px) {
-    .home-section { grid-template-columns: 544fr 560fr; column-gap: 96px; padding: 160px var(--layout-page-margin) 40px; align-items: start; }
+    /* Jumping to a section (orbit links, section indicator) centers its 582px of content in the window rather
+       than putting the section's top padding at the top; the content never lands higher than 88px (the
+       logo's area). The scroll margin is that target position minus the 160px top padding. */
+    .home-section { grid-template-columns: 544fr 560fr; column-gap: 96px; padding: 160px var(--layout-page-margin) 40px; align-items: start;
+      scroll-margin-block-start: calc(max(88px, (100svh - 582px) / 2) - 160px); }
     .home-section--image-right .home-section__image { order: 2; }
     .home-section--image-left { grid-template-columns: 560fr 544fr; }
   }
