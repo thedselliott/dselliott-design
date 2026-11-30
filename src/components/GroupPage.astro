@@ -18,7 +18,7 @@ const roles = group.otherAreas.map((slug) => ({ label: roleFor[slug], href: `/${
 <Site title={`${group.title} | Don S. Elliott`} description={description}>
   <div class="group-page">
     <div class="group-page__title-row">
-      <h1 class="group-page__title t-display-xl">{group.title}</h1>
+      <h1 class="group-page__title t-page-title">{group.title}</h1>
       {group.cards.length > 1 && (
         <div class="group-page__contents">
           <ContentsToggle count={group.count!} entries={group.cards.map((c) => ({ title: c.title, meta: c.eyebrow, href: `#${c.id}` }))} />

@@ -1,6 +1,6 @@
 // The four group pages (Figma "… · Group page"): one card per collection or case study, each with a sideways
 // gallery. Copy is exactly as in Figma. Alt text is from the build plan's alt text tables (an image used in
-// several places keeps one description). Hover images (`hover`) are the misregistered rest/in-register pair.
+// several places keeps one description). `hover` is the misregistered version shown on hover (Figma "Shot hover").
 import type { ImageMetadata } from 'astro';
 const files = import.meta.glob<{ default: ImageMetadata }>('../assets/groups/*.webp', { eager: true });
 const img = (name: string) => {

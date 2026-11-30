@@ -17,8 +17,9 @@ import SiteFooter from '../components/SiteFooter.astro';
 import SiteNotice from '../components/SiteNotice.astro';
 import FilmTexture from '../components/FilmTexture.astro';
 import { menuFor } from '../data/site';
-interface Props { title: string; description: string; noindex?: boolean; home?: boolean }
-const { title, description, noindex, home = false } = Astro.props;
+import EdgeTab from '../components/EdgeTab.astro';
+interface Props { title: string; description: string; noindex?: boolean; home?: boolean; back?: { label: string; href: string } }
+const { title, description, noindex, home = false, back } = Astro.props;
 const path = Astro.url.pathname;
 // Email link written as character entities, like the footer's, so simple scrapers miss the address.
 const enc = (t: string) => [...t].map((c) => `&#${c.charCodeAt(0)};`).join('');
@@ -33,6 +34,7 @@ const noticeLink = `<a href="${enc('mailto:thedselliott@gmail.com')}">let me kno
     <div class="site__fade site__fade--top" aria-hidden="true"></div>
     <div class="site__fade site__fade--bottom" aria-hidden="true"></div>
     <a class="site__logo" href="/" aria-label="Don S. Elliott, home" aria-current={path === '/' ? 'page' : undefined}><Logo /></a>
+    {back && <div class="site__back"><EdgeTab href={back.href} label={back.label} direction="back" accessibleLabel={`Back to ${back.label}`} /></div>}
     <div class="site__notice">
       <SiteNotice>I'm in the process of building out case studies and adding in work. If you're not seeing examples of what you're specifically interested in, <Fragment set:html={noticeLink} /> and I can curate something for you if I've got it!</SiteNotice>
     </div>
@@ -111,6 +113,14 @@ const noticeLink = `<a href="${enc('mailto:thedselliott@gmail.com')}">let me kno
   @media (min-width: 1024px) {
     .site__notice { position: fixed; z-index: 30; inset: 24px var(--layout-page-margin) auto; padding: 0; max-inline-size: 1200px; margin-inline: auto; }
   }
+
+  /* Back tab (collections and case studies): fixed to the left edge under the logo (116px down on mobile,
+     114px on desktop), on top of the Site Notice, as in Figma. Pages with one start 178px down on mobile. */
+  .site__back { position: fixed; z-index: 35; inset-block-start: 116px; inset-inline-start: 0; }
+  @media (max-width: 1023.98px) { .site__back + .site__notice { padding-block-start: 186px; } }
+  @media (max-width: 1023.98px) { :global(body:has(.site__back) main) { padding-block-start: var(--page-top, 178px); } }
+  @media (max-width: 1023.98px) { :global(body:has(.site__back):has(.site-notice:not([hidden])) main) { padding-block-start: 0; } }
+  @media (min-width: 1024px) { .site__back { inset-block-start: 114px; } }
 
   /* Corner crop marks (desktop): 12px ticks, 4px clear of a corner point 28px in from each edge. */
   .site__crop { display: none; position: fixed; z-index: 20; inline-size: 0; block-size: 0; pointer-events: none; }
