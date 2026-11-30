@@ -4,7 +4,7 @@
 import Site from '../layouts/Site.astro';
 import { areas } from '../data/site';
 export function getStaticPaths() {
-  const built: string[] = ['/art-creative-direction/', '/brand-design/', '/ux-ui-design/', '/web-design/', '/brand-design/logos/', '/brand-design/print/', '/brand-design/style-guides-brand-boards/', '/web-design/websites/', '/ux-ui-design/navigation-within-a-thumbs-reach/', '/brand-design/tribute-media/', '/brand-design/meltz-extreme/'];
+  const built: string[] = ['/art-creative-direction/', '/brand-design/', '/ux-ui-design/', '/web-design/', '/brand-design/logos/', '/brand-design/print/', '/brand-design/style-guides-brand-boards/', '/web-design/websites/', '/ux-ui-design/navigation-within-a-thumbs-reach/', '/brand-design/tribute-media/', '/brand-design/meltz-extreme/', '/brand-design/page-one-power/', '/art-creative-direction/building-narwhal/', '/ux-ui-design/idaho-gov-design-system/'];
   return areas
     .flatMap((a) => [a, ...a.pages])
     .filter((p) => !built.includes(p.href))
