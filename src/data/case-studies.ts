@@ -17,7 +17,7 @@ export type Block =
   | { t: 'links'; label: string; links: { href: string; label: string }[] }
   | { t: 'swatches'; label: string; items: Swatch[] }
   | { t: 'slider'; label: string; items: { src: ImageMetadata; alt: string; caption: string }[] }
-  | { t: 'image'; src: ImageMetadata; alt: string; ratio?: string; fit?: 'contain' | 'cover'; lightbox?: string; width?: number }
+  | { t: 'image'; src: ImageMetadata; alt: string; ratio?: string; fit?: 'contain' | 'cover'; lightbox?: string; width?: number; mobileSrc?: ImageMetadata }
   | { t: 'stats'; items: { number: string; label: string; color: 'aqua' | 'coral'; compact?: boolean }[] };
 export interface Chapter { id: string; name: string; title: string; blocks: Block[] }
 export interface CaseStudy {
@@ -36,7 +36,8 @@ const slug = (s: string) => s.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0
 const ch = (name: string, title: string, blocks: Block[]): Chapter => ({ id: slug(name), name, title, blocks });
 const p = (text: string): Block => ({ t: 'p', text });
 const callout = (label: string, text: string): Block => ({ t: 'callout', label, text });
-const image = (name: string, alt: string, opts: { ratio?: string; fit?: 'contain' | 'cover'; lightbox?: string; width?: number } = {}): Block => ({ t: 'image', src: img(name), alt, ...opts });
+const image = (name: string, alt: string, { mobile, ...opts }: { ratio?: string; fit?: 'contain' | 'cover'; lightbox?: string; width?: number; mobile?: string } = {}): Block =>
+  ({ t: 'image', src: img(name), alt, ...opts, ...(mobile ? { mobileSrc: img(mobile) } : {}) });
 
 const navAlt = {
   hero: 'Tribute Media mobile screens showing the new bottom navigation within thumb reach.',
@@ -467,7 +468,7 @@ export const caseStudies: CaseStudy[] = [
       ch('The work', 'Bringing the direction to life', [
         p('Those choices became a design system: color, type, spacing, and components, with clear rules for using them, built to scale well beyond idaho.gov. The full build has its own story in the [design system case study](/ux-ui-design/idaho-gov-design-system/).'),
         p('IDA, the site’s AI assistant built on Microsoft Copilot, gave visitors a third way to find answers, alongside navigation and search. I designed her interface and gave her a personality to match. Her name nods to Idaho, and her avatar is a star garnet, the state gem, a nod to the Gem State. The plan is for IDA to appear on other state sites as budgets allow, so she becomes a familiar face wherever Idaho shows up online.'),
-        image('modern-ida', 'Three screens of IDA, the idaho.gov AI assistant, answering visitors’ questions in a chat window.', { ratio: '773 / 2046' }),
+        image('modern-ida', 'Three screens of IDA, the idaho.gov AI assistant, answering visitors’ questions in a chat window.', { ratio: '773 / 2046', mobile: 'modern-ida-mobile' }),
         { t: 'links', label: 'Go deeper', links: [
           { href: '/ux-ui-design/idaho-gov-design-system/', label: 'State of Idaho Design System' },
           { href: 'https://idaho.gov/', label: 'Explore idaho.gov' },
