@@ -23,6 +23,9 @@ interface Props { study: CaseStudy }
 const { study: s } = Astro.props;
 const lb = `lb-${s.slug}`;
 const bodySizes = '(min-width: 1024px) 773px, calc(100vw - 68px)';
+const slug = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+// Chapter images that open on their own (Figma "Lightbox — {case study} · {title}").
+const imageLightboxes = s.chapters.flatMap((c) => c.blocks).filter((b): b is Extract<typeof b, { t: 'image' }> => b.t === 'image' && !!b.lightbox);
 ---
 <Site title={`${s.title} | Don S. Elliott`} description={s.description} back={{ label: s.areaLabel, href: `/${s.area}/` }}>
   <article class="case-study" aria-labelledby="case-study-title">
@@ -38,7 +41,7 @@ const bodySizes = '(min-width: 1024px) 773px, calc(100vw - 68px)';
       <div class="cs-opening__media">
         {'slides' in s.hero
           ? <CropSlideshow images={s.hero.slides} label={`${s.title}: images`} windowWidth={s.hero.windowWidth} sizes="(min-width: 1024px) 548px, calc(100vw - 100px)" />
-          : <div class="cs-opening__image"><Photo src={s.hero.image.src} alt={s.hero.image.alt} sizes="(min-width: 1024px) 580px, calc(100vw - 68px)" loading="eager" /></div>}
+          : <div class="cs-opening__image" style={s.hero.ratio ? `--hero-ratio: ${s.hero.ratio}` : undefined}><Photo src={s.hero.image.src} alt={s.hero.image.alt} sizes="(min-width: 1024px) 580px, calc(100vw - 68px)" loading="eager" /></div>}
       </div>
     </header>
 
@@ -48,7 +51,7 @@ const bodySizes = '(min-width: 1024px) 773px, calc(100vw - 68px)';
     </section>
 
     {s.gallery && (
-      <section class="cs-gallery" aria-label={`${s.title}: gallery`} tabindex="0">
+      <section class="cs-gallery" aria-label={`${s.title}: gallery`} tabindex="0" style={s.galleryRatio ? `--gallery-ratio: ${s.galleryRatio}` : undefined}>
         <ul>
           {s.gallery.map((g, i) => (
             <li><button type="button" class="cs-gallery__open" aria-haspopup="dialog" data-lightbox-open={lb} data-index={i}>
@@ -66,7 +69,7 @@ const bodySizes = '(min-width: 1024px) 773px, calc(100vw - 68px)';
           {c.blocks.map((b) => {
             if (b.t === 'p') return <p class="t-body-md cs-p" set:html={rich(b.text)} />;
             if (b.t === 'callout') return <Callout label={b.label} text={b.text} />;
-            if (b.t === 'image') return <CropMarkImage src={b.src} alt={b.alt} sizes={bodySizes} />;
+            if (b.t === 'image') return <CropMarkImage src={b.src} alt={b.alt} sizes={bodySizes} ratio={b.ratio} fit={b.fit} lightbox={b.lightbox ? { id: `${lb}-${slug(b.lightbox)}` } : undefined} />;
             return (
               <div class="cs-stats">
                 {b.items.map((st) => <StatCircle number={st.number} label={st.label} color={st.color} compact={st.compact} />)}
@@ -92,7 +95,10 @@ const bodySizes = '(min-width: 1024px) 773px, calc(100vw - 68px)';
 
   <div class="cs-indicator"><SectionIndicator sections={s.chapters.map((c) => ({ id: c.id, label: c.name }))} label="Chapters" /></div>
 
-  {s.gallery && <Lightbox id={lb} label={`${s.title} gallery`} items={s.gallery.map((g) => ({ src: g.src, alt: g.alt, title: s.title }))} />}
+  {s.gallery && <Lightbox id={lb} label={`${s.title} gallery`} ratio={s.galleryRatio} items={s.gallery.map((g) => ({ src: g.src, alt: g.alt, title: s.title }))} />}
+  {imageLightboxes.map((b) => (
+    <Lightbox id={`${lb}-${slug(b.lightbox!)}`} label={b.lightbox!} plate ratio={`${b.src.width} / ${b.src.height}`} items={[{ src: b.src, alt: b.alt, title: b.lightbox! }]} />
+  ))}
 </Site>
 
 <style>
@@ -105,7 +111,7 @@ const bodySizes = '(min-width: 1024px) 773px, calc(100vw - 68px)';
   .cs-opening__tag { color: var(--color-decorative-ink); font-weight: 300; font-size: 15px; line-height: 1.6; }
   .cs-opening__tag .t-body-md-bold { font-size: 16px; }
   .cs-opening__intro { color: var(--color-text-secondary); }
-  .cs-opening__image :global(img) { inline-size: 100%; block-size: auto; aspect-ratio: 580 / 478; object-fit: cover; }
+  .cs-opening__image :global(img) { inline-size: 100%; block-size: auto; aspect-ratio: var(--hero-ratio, 580 / 478); object-fit: cover; }
 
   .cs-glance { display: grid; gap: 20px; padding: 0 var(--gutter) 48px; }
 
@@ -115,7 +121,7 @@ const bodySizes = '(min-width: 1024px) 773px, calc(100vw - 68px)';
   .cs-gallery:focus-visible { outline-offset: -3px; }
   .cs-gallery ul { display: flex; gap: 12px; margin: 0; padding: 0 var(--gutter); list-style: none; inline-size: max-content; }
   .cs-gallery li { inline-size: 300px; scroll-snap-align: start; scroll-margin-inline-start: var(--gutter); }
-  .cs-gallery__open { display: block; inline-size: 100%; aspect-ratio: 4 / 3; padding: 0; border: 0; background: var(--color-bg-image-plate); cursor: zoom-in; overflow: clip; }
+  .cs-gallery__open { display: block; inline-size: 100%; aspect-ratio: var(--gallery-ratio, 4 / 3); padding: 0; border: 0; background: var(--color-bg-image-plate); cursor: zoom-in; overflow: clip; }
   .cs-gallery__open :global(img) { inline-size: 100%; block-size: 100%; object-fit: cover; }
 
   .cs-chapter { display: grid; gap: 20px; padding: 64px var(--gutter) 0; scroll-margin-block-start: 64px; }

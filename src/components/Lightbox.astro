@@ -4,16 +4,19 @@
 // Keyboard: the arrow keys page through, Escape closes, Tab stays inside. Clicking the overlay closes it.
 // Focus returns to whatever opened it. Open it from any button with data-lightbox-open="{id}" data-index="{n}".
 // Type "gallery" is a 4:3 stage (case studies); "collection" is a 1:1 proof plate (Logos, Print, Websites).
+// `ratio` overrides the stage shape and `plate` puts the image on the proof plate. With a single image there's
+// no counter and no Previous or Next, only Close (Figma: "Lightbox — Building Narwhal · Sites built on Narwhal").
 import type { ImageMetadata } from 'astro';
 import Photo from './Photo.astro';
 import IconButton from './IconButton.astro';
 import ArrowLink from './ArrowLink.astro';
 interface Item { src: ImageMetadata; alt: string; title: string; eyebrow?: string; link?: { href: string; label: string } }
-interface Props { id: string; label: string; items: Item[]; type?: 'gallery' | 'collection' }
-const { id, label, items, type = 'gallery' } = Astro.props;
+interface Props { id: string; label: string; items: Item[]; type?: 'gallery' | 'collection'; ratio?: string; plate?: boolean }
+const { id, label, items, type = 'gallery', ratio, plate } = Astro.props;
+const single = items.length === 1;
 const sizes = type === 'gallery' ? '(min-width: 1024px) 760px, calc(100vw - 40px)' : '(min-width: 1024px) 632px, calc(100vw - 40px)';
 ---
-<dialog class={`lightbox lightbox--${type} on-lightbox`} id={id} aria-label={label} data-lightbox>
+<dialog class:list={['lightbox', `lightbox--${type}`, plate && 'lightbox--plate', single && 'lightbox--single', 'on-lightbox']} id={id} aria-label={label} data-lightbox style={ratio ? `--stage-ratio: ${ratio}` : undefined}>
   <ul class="lightbox__slides">
     {items.map((item, i) => (
       <li class:list={['lightbox__slide', item.link && 'has-link']} hidden={i !== 0}>
@@ -25,16 +28,16 @@ const sizes = type === 'gallery' ? '(min-width: 1024px) 760px, calc(100vw - 40px
               <h2 class="lightbox__title t-heading-lightbox">{item.title}</h2>
               {item.link && <ArrowLink href={item.link.href} label={item.link.label} tone="paper" />}
             </div>
-            <p class="lightbox__counter t-label-counter"><span aria-hidden="true">{i + 1} / {items.length}</span><span class="visually-hidden">Image {i + 1} of {items.length}</span></p>
+            {!single && <p class="lightbox__counter t-label-counter"><span aria-hidden="true">{i + 1} / {items.length}</span><span class="visually-hidden">Image {i + 1} of {items.length}</span></p>}
           </figcaption>
         </figure>
       </li>
     ))}
   </ul>
   <div class="lightbox__controls">
-    <IconButton icon="chevron-left" label="Previous image" tone="lightbox" data-lightbox-step="-1" />
+    {!single && <IconButton icon="chevron-left" label="Previous image" tone="lightbox" data-lightbox-step="-1" />}
     <IconButton icon="close" label="Close" tone="lightbox" data-lightbox-close autofocus />
-    <IconButton icon="chevron-right" label="Next image" tone="lightbox" data-lightbox-step="1" />
+    {!single && <IconButton icon="chevron-right" label="Next image" tone="lightbox" data-lightbox-step="1" />}
   </div>
   <p class="visually-hidden" aria-live="polite" data-lightbox-status></p>
 </dialog>
@@ -79,7 +82,7 @@ const sizes = type === 'gallery' ? '(min-width: 1024px) 760px, calc(100vw - 40px
 
     document.addEventListener('keydown', (e) => {
       const dialog = document.querySelector<HTMLDialogElement>('dialog[data-lightbox][open]');
-      if (!dialog || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
+      if (!dialog || dialog.classList.contains('lightbox--single') || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
       e.preventDefault();
       show(dialog, Number(dialog.dataset.index) + (e.key === 'ArrowRight' ? 1 : -1), true);
     });
@@ -132,7 +135,7 @@ const sizes = type === 'gallery' ? '(min-width: 1024px) 760px, calc(100vw - 40px
     inline-size: min(100%, calc((100dvh - var(--stage-top) - 236px - var(--link-room, 0px)) * var(--stage-ratio)));
     aspect-ratio: var(--stage-ratio);
   }
-  .lightbox--collection .lightbox__stage { background: var(--color-bg-proof); }
+  .lightbox--collection .lightbox__stage, .lightbox--plate .lightbox__stage { background: var(--color-bg-proof); }
   .lightbox__stage :global(img) { inline-size: 100%; block-size: 100%; object-fit: contain; }
   .lightbox__caption { display: flex; justify-content: space-between; align-items: start; gap: var(--spacing-6); }
   .lightbox__text { display: grid; gap: var(--spacing-1); justify-items: start; }

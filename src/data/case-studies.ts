@@ -13,15 +13,17 @@ export interface Pic { src: ImageMetadata; alt: string }
 export type Block =
   | { t: 'p'; text: string }
   | { t: 'callout'; label: string; text: string }
-  | { t: 'image'; src: ImageMetadata; alt: string }
+  | { t: 'image'; src: ImageMetadata; alt: string; ratio?: string; fit?: 'contain' | 'cover'; lightbox?: string }
   | { t: 'stats'; items: { number: string; label: string; color: 'aqua' | 'coral'; compact?: boolean }[] };
 export interface Chapter { id: string; name: string; title: string; blocks: Block[] }
 export interface CaseStudy {
   area: string; areaLabel: string; slug: string; title: string; eyebrow: string; subtitle: string; intro: string;
   description: string;
-  hero: { slides: Pic[]; windowWidth?: number } | { image: Pic };
+  hero: { slides: Pic[]; windowWidth?: number } | { image: Pic; ratio?: string };
   facts: { label: string; value: string }[];
   gallery?: Pic[];
+  /** Gallery tile and lightbox shape when it isn't 4:3 (Figma: Building Narwhal's are 590 x 369). */
+  galleryRatio?: string;
   chapters: Chapter[];
   related: { href: string; title: string; client: string; relationship: string }[];
   next?: { label: string; href: string };
@@ -30,7 +32,7 @@ const slug = (s: string) => s.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0
 const ch = (name: string, title: string, blocks: Block[]): Chapter => ({ id: slug(name), name, title, blocks });
 const p = (text: string): Block => ({ t: 'p', text });
 const callout = (label: string, text: string): Block => ({ t: 'callout', label, text });
-const image = (name: string, alt: string): Block => ({ t: 'image', src: img(name), alt });
+const image = (name: string, alt: string, opts: { ratio?: string; fit?: 'contain' | 'cover'; lightbox?: string } = {}): Block => ({ t: 'image', src: img(name), alt, ...opts });
 
 const navAlt = {
   hero: 'Tribute Media mobile screens showing the new bottom navigation within thumb reach.',
@@ -146,6 +148,59 @@ export const caseStudies: CaseStudy[] = [
     next: { label: 'Next case study', href: '/brand-design/page-one-power/' },
   },
   {
+    area: 'brand-design', areaLabel: 'Brand Design', slug: 'page-one-power',
+    title: 'Giving link builders a mark of their own', eyebrow: 'SEO agency rebrand', subtitle: 'Brand design',
+    intro: 'Page One Power, a link-building agency in Eagle, Idaho, had reached a growth crossroads. Their mark read as an earbud, and nothing in the brand said what they did. I rebuilt the identity around the link itself, then carried it through color, type, photography, a brand guide and the art direction of a new website.',
+    description: 'How Don S. Elliott rebuilt Page One Power’s identity around the link itself: a P that links, plus color, type, a brand guide and website art direction.',
+    hero: { windowWidth: 346, slides: [
+      { src: img('pop-slide-1'), alt: 'Before and after: the original Page One Power logo with its round P mark, and the new logo with a P formed from a chain link.' },
+      { src: img('pop-slide-2'), alt: 'The original round P mark beside the new chain-link P.' },
+    ] },
+    facts: [
+      { label: 'Role', value: 'Creative Director of web: rebrand, style guide, print and art direction, plus client communication and project management' },
+      { label: 'Organization', value: 'Page One Power, a client of the agency that acquired Tribute Media' },
+      { label: 'Deliverables', value: 'Logo and secondary mark, color, type, service tiles, photography direction, brand guide, business cards' },
+      { label: 'Team', value: 'The brand was mine; our web team designed and built the site under my art direction' },
+    ],
+    chapters: [
+      ch('The challenge', 'A logo that said “earbud”', [
+        p('Page One Power started in 2010 and earned a reputation as one of the top link-building firms in the world. They grow clients’ organic search visibility by creating valuable content and earning authoritative backlinks through publisher relationships. As the founders prepared to take a more active role, they saw their brand and website as pivotal to what came next.'),
+        p('The old mark used negative space inside a circle to form a P, but these days everyone saw an earbud. Nothing in the brand pointed to link building.'),
+        image('pop-old-logo', 'The original Page One Power mark: a P made from negative space in a black circle, which read as an earbud.'),
+        p('The client was open to almost anything, with a few specifics: line art that tied in with the way they already used icons on their website and printed collateral, rounded edges, and a feel that was precise and professional but approachable. And one firm directive: lose the orange.'),
+        callout('The real problem', 'The brand had to say “link building” without spelling it out.'),
+      ]),
+      ch('The logo', 'A P that links', [
+        p('I used the familiar link symbol as the negative space inside a monogram P. The link overlaps the edges of the P, so the letter itself looks like it could connect to something else. I made color and white-background versions for places where line art alone wasn’t strong enough, and added a secondary mark as a freebie.'),
+        p('The wordmark sets “Page One” in Quicksand, matching the stroke weight of the mark, and offsets it with a weightier Barlow Condensed for “Power.” Both sit on a baseline that lets the descender of the P drop below, slightly breaking the blocky structure of the lockup.'),
+        image('pop-logo', 'The new Page One Power mark: a P formed from a chain link.'),
+        callout('Why it works', 'The mark shows what they do: a P that links.'),
+      ]),
+      ch('The system', 'Four colors, a lot of mileage', [
+        p('Color started with losing the orange. I paired a pure, energetic blue with a deep teal, almost navy, for a professional foundation with more freshness than a typical corporate palette. Khaki and cream added warmth and contrast, so four colors could go a long way.'),
+        p('Quicksand Bold in all caps handles headers, echoing the wordmark. Barlow Condensed works as an accent, and Barlow Light carries the body text, adding the precision that balances Quicksand’s playfulness.'),
+        image('pop-type', 'The Page One Power type system: Quicksand Bold in all caps for headlines, with Barlow Condensed, Barlow Medium and Barlow Light.'),
+        p('Much of Page One Power’s “secret sauce” is how they combine methods, almost like a recipe tailored to each client. I turned each method into a tile, identified by its initials with the full name below, like elements in a periodic table. The tiles stack side by side, like Scrabble tiles, to show what goes into a given solution.'),
+        p('Their photography had leaned on noisy black-and-white images that felt like they came off a copier. I replaced them with bright, open offices with collaboration at the center, selected or adjusted to bring out the brand colors.'),
+      ]),
+      ch('Putting it to work', 'From brand guide to website', [
+        p('I packaged the visual language into a concise, scannable brand guide, with do’s and don’ts, usage tips, imagery, icons, patterns and example social posts, so any designer working with the brand would have what they needed.'),
+        image('pop-brand-guide', 'An open spread of the Page One Power brand guide, “Additional Design Elements,” with photography and line icons.'),
+        p('On the website, content and information architecture weren’t in scope, and with link-building experts you have to be careful not to undo their hard-won work. Our web team designed and built the site under my art direction, using the new visuals to break up long pages. Case studies and blog posts got more visual weight to put proof of success in front of visitors, and better type, new icons and the service tiles made dense pages easier to read.'),
+        image('pop-website', 'The Page One Power website on a laptop and phone.'),
+        p('Business cards weren’t in scope either, but when the client needed them in a hurry, I had print-ready files at their printer the same day they asked.'),
+        image('pop-business-cards', 'Page One Power business cards in blue and dark teal with the chain-link P.', { ratio: '773 / 400' }),
+        callout('Why the guide mattered', 'With the standards in place, a same-day turnaround was easy.'),
+      ]),
+      ch('Outcome', 'A brand they couldn’t wait to roll out', [
+        p('The client responded positively to the work throughout. They really liked the new brand and were excited to roll it out across their printed materials and web presence. Seeing it play out across every application brought out a personality the old brand never had.'),
+        callout('What it shows', 'When the mark explains itself, everything built on it gets easier.'),
+      ]),
+    ],
+    related: [{ href: '/brand-design/logos/', title: 'Logos', client: 'Brand Design collection', relationship: 'The new mark, alongside other identity work' }],
+    next: { label: 'Next case study', href: '/brand-design/meltz-extreme/' },
+  },
+  {
     area: 'brand-design', areaLabel: 'Brand Design', slug: 'meltz-extreme',
     title: 'An edgy logo for an extreme sandwich', eyebrow: 'Restaurant rebrand', subtitle: 'Brand design',
     intro: 'Meltz Extreme Grilled Cheese had won national fans with sandwiches that break every rule, and the owner was ready to grow through licensing. As Art Director, I designed a literally “edgy” wordmark, a stackable lockup, a secondary mark, brand guidelines and a new website. The brand now runs across signage, merch and licensed locations.',
@@ -196,5 +251,127 @@ export const caseStudies: CaseStudy[] = [
       ]),
     ],
     related: [{ href: '/brand-design/logos/', title: 'Logos', client: 'Brand Design collection', relationship: 'The new mark, alongside other identity work' }],
+  },
+  {
+    area: 'art-creative-direction', areaLabel: 'Art/Creative Direction', slug: 'building-narwhal',
+    title: 'Building Narwhal', eyebrow: 'Agency website system', subtitle: 'Art & creative direction',
+    intro: 'At Tribute Media, we kept outgrowing every base we built websites on, so we made our own: Narwhal, a Drupal system of components that looked great out of the box and could scale to enterprise sites. I led every design aspect of it, and it went on to power hundreds of sites. After a larger agency acquired Tribute Media, Narwhal helped turn around its web department, and I went from web designer to Creative Director of web.',
+    description: 'How Don S. Elliott led the design of Narwhal, the website system behind hundreds of sites, and used it to turn around an agency web department.',
+    hero: { windowWidth: 446, slides: [
+      { src: img('narwhal-slide-1'), alt: 'A site built using Narwhal for Drupal, on a laptop and phone.' },
+      { src: img('narwhal-slide-2'), alt: 'A site built using Narwhal for HubSpot, on a laptop and phone.' },
+    ] },
+    facts: [
+      { label: 'Role', value: 'Art Director at Tribute Media: every design aspect of Narwhal, from its sub-brand to components, pages and documentation visuals. Later Creative Director of web at the acquiring agency.' },
+      { label: 'Organization', value: 'Tribute Media, then the agency that acquired it' },
+      { label: 'Scale', value: 'Hundreds of client builds' },
+      { label: 'Team', value: 'Developers built and maintained it; marketing and copywriting shaped content and IA; the design was mine' },
+    ],
+    gallery: [
+      { src: img('narwhal-gallery-1'), alt: 'A homepage headlined “Restoring Hope. Reshaping Futures.” over an illustration, on a laptop and phone.' },
+      { src: img('narwhal-gallery-2'), alt: 'A homepage headlined “You asked. We listened.” with a smiling person and service icons, on a laptop and phone.' },
+      { src: img('narwhal-gallery-3'), alt: 'A homepage headlined “Help keep Idaho’s brightest minds in Idaho,” with a motorcycle giveaway, on a laptop and phone.' },
+      { src: img('narwhal-gallery-4'), alt: 'A homepage headlined “Idaho’s future is bright” over a photo of a welder, on a laptop and phone.' },
+    ],
+    galleryRatio: '590 / 369',
+    chapters: [
+      ch('The challenge', 'Outgrowing every starting point', [
+        p('We’d always built on some kind of base that we customized and expanded. But as our development and marketing expertise grew, nothing that already existed could keep up with our specialization, or with the way we saw the process of planning, designing and building a website.'),
+        callout('The real problem', 'Off-the-shelf starting points couldn’t keep up with how we worked.'),
+      ]),
+      ch('Point of view', 'Great by default, endlessly customizable', [
+        p('We pictured a system made entirely of highly customizable components that would still look and work great with no customization at all. Someone could apply colors and a logo for a quick, affordable launch, or use it as the foundation for a large enterprise site, customized so far that nobody would recognize where it started.'),
+        p('It needed to scale with each client, grow later, and let a change in one place cascade everywhere it was relevant, so editing stayed simple.'),
+        callout('The decision', 'Build the base we couldn’t find.'),
+      ]),
+      ch('The system', 'A theme, a process and a guide', [
+        p('Narwhal began as a Drupal theme with its own page types, views and components. Marketing and copywriting created the content and information architecture, developers turned it into a basic site, and then I came in and implemented the approved design.'),
+        p('Every step was documented. In theory, a junior designer and developer new to Narwhal could follow the guide through the entire process on their own. We tested that many times and kept refining the documentation until it was a proven, step-by-step process.'),
+        callout('The test', 'If a new hire could follow the guide alone, the process was done.'),
+      ]),
+      ch('Design leadership', 'Designing the system, not just the sites', [
+        p('I was responsible for every design aspect of Narwhal: a complementary Narwhal sub-brand, the component and page designs, and the visuals in the documentation.'),
+        p('The name came from our mascot, Wally the Narwhal. He was a bit of an obsession for us, and narwhal memorabilia filled the office.'),
+        image('narwhal-wally', 'Wally, the Narwhal mascot: a grinning cartoon narwhal on a blue hexagon.', { ratio: '773 / 360', fit: 'cover' }),
+        p('Our developers maintained Narwhal and kept upgrading it. Because of how Drupal is built, we could roll upgrades out across every client site we hosted, which was most of them. I was part of the team that kept Narwhal top of mind across the organization.'),
+        callout('Why it mattered', 'Fix it once, and every site gets better.'),
+      ]),
+      ch('Scaling it', 'Taking Narwhal to a new agency', [
+        p('After a larger agency acquired Tribute Media, I joined its web department as a web designer, one of four creatives. Part of the acquisition’s purpose was to bring our process to that team. Projects there regularly ran late and over budget, and the department averaged about an 18% profit margin. Every project started from scratch, so no estimate held.'),
+        p('Narwhal was the answer we already had. We adapted it for the new agency and extended it from Drupal to HubSpot, with WordPress and Shopify planned next. Every project followed the same path. A spreadsheet mapped the information architecture, content and features to what had been sold, and that became pages in the boilerplate site. Design ran in parallel, starting with a full-width homepage that set the direction for every other page.'),
+        p('The department was restructured from 13 people to 6, and I was the one creative kept on, as Creative Director of web. I had final sign-off on everything we designed, and I kept quality consistent with checklists and regular check-ins. I also worked closely with sales. Because the system was modular, pricing could be too: a menu of features with base prices and a calculator to make estimates quick. Sales sold what the system could build, and design delivered what was sold.'),
+        callout('The result', 'Same system, new team: profit margin from about 18% to the low 50s in nine months.'),
+      ]),
+      ch('The work', 'Hundreds of sites, one foundation', [
+        p('Narwhal became the foundation for hundreds of sites over the years we ran Tribute Media, including most of the sites in my [Websites collection](/web-design/websites/).'),
+        image('narwhal-sites', 'Six client sites built on Narwhal, each shown on a laptop and phone.', { lightbox: 'Sites built on Narwhal' }),
+      ]),
+      ch('Outcome', 'From 18% to 50%+ margins in nine months', [
+        p('Everyone was on board. We’d worked toward this for so long that we put real resources into building it, and it paid off. Narwhal made us predictable, measurable and profitable. Time and cost estimates got much easier, and so did onboarding designers and developers and training clients. At the new agency, most projects took about three months from strategy to launch, then kept improving in cycles guided by real data.'),
+        { t: 'stats', items: [
+          { number: '50%+', label: 'profit margin, up from about 18% in nine months', color: 'aqua' },
+          { number: '~3', label: 'months from strategy to launch', color: 'coral' },
+        ] },
+        callout('What it shows', 'Build the system once, and every project starts ahead.'),
+      ]),
+    ],
+    related: [{ href: '/web-design/websites/', title: 'Websites', client: 'Web Design collection', relationship: 'Sites built on Narwhal' }],
+  },
+  {
+    area: 'ux-ui-design', areaLabel: 'UX/UI Design', slug: 'idaho-gov-design-system',
+    title: 'State of Idaho Design System', eyebrow: 'State website modernization', subtitle: 'UX/UI design',
+    intro: 'While the goal was to modernize idaho.gov stylistically and organizationally, an important layer needed to be built from the ground up first: the design system.',
+    description: 'How Don S. Elliott built idaho.gov’s first design system: a token layer, a governed component library and a governance process.',
+    hero: { ratio: '580 / 576', image: { src: img('idaho-ds-hero'), alt: 'The redesigned idaho.gov home page on a laptop, with “Idaho” set over a forest photo.' } },
+    facts: [
+      { label: 'Role', value: 'UX/UI Design Lead: discovery, information architecture, UX strategy, wireframing, website design, design system' },
+      { label: 'Organization', value: 'Idaho Office of Information Technology Services (ITS), Office of the Governor' },
+      { label: 'Timeframe', value: '6 months' },
+      { label: 'Team', value: '4 internal (UX/UI Lead, Lead Developer, Project Manager, QA) · 2 collaborators (ITS)' },
+    ],
+    chapters: [
+      ch('The challenge', 'No CMS, no system, no shared source of truth', [
+        p('Before any of this work began, idaho.gov wasn\'t built on a CMS and had no design system or tokenization strategy of any kind. That had a direct, practical cost: with nothing centralized to update from, even simple edits meant touching hand-coded pages individually, and updates were rarely timely as a result.'),
+        p('The same absence of a shared system created a second, larger problem. Idaho.gov and the individual agency and department sites it linked out to had no shared ownership model and no coordination mechanism between them. When information changed on one, there was no process to guarantee it changed on the other, so residents could encounter idaho.gov and an agency site giving contradictory information on the same topic.'),
+        p('The work that followed wasn\'t just about fixing idaho.gov\'s own front end. It was about building a system disciplined and portable enough to eventually extend to agency and department sites statewide.'),
+        callout('Closing the gap', 'One layer at a time: tokens, then components, then governance.'),
+      ]),
+      ch('Tokenization', 'A shared source of truth', [
+        p('The first layer to build was the one idaho.gov never had: a shared source of truth for the values every page and component would draw from. It\'s built in three tiers. Primitive values (raw colors, spacing, and type sizes) sit at the base, defined once and never referenced directly by a component. Primitives feed into semantic tokens, named by role rather than value, so a component asking for "body text" never needs to know the underlying hex code.'),
+        p('Typography and layout follow the same logic, with a responsive layer on top: type sizes, line heights, and layout values are defined per breakpoint, so a single token resolves differently on mobile versus desktop without manual adjustment.'),
+        image('idaho-ds-tokens', 'The idaho.gov design tokens set up as variables in Figma, shown on a laptop.'),
+        { t: 'stats', items: [
+          { number: '74', label: 'primitive values', color: 'aqua' },
+          { number: '75', label: 'semantic tokens: brand, surface, text, feedback, border', color: 'coral' },
+          { number: '37', label: 'typography tokens, plus responsive layout tokens', color: 'aqua' },
+        ] },
+        callout('Built in', 'Figma Variables, portable to real CSS, WCAG 2.1 AA from the start.'),
+      ]),
+      ch('Component construction', 'The first governed component set', [
+        p('There was no inventory to consolidate, because there was no component system to begin with. Every page had effectively been its own one-off build. The work here was building the first governed component set idaho.gov had ever had, all drawing from the token layer: buttons, cards, navigation, form fields, and page-level layout patterns, consistent by construction rather than by after-the-fact cleanup.'),
+        p('That system now holds together every major page type on the site, on desktop and mobile: home, directory and services, all three branches of government, residents, education, health, business, recreation, and legal/accessibility content.'),
+        image('idaho-ds-components', 'A mobile idaho.gov page built from the component library: “Facts & Symbols” cards with photos, headings and links.'),
+        callout('Key insight', 'A site this large now runs on one system instead of as many systems as it has page authors.'),
+      ]),
+      ch('Governance', 'Who owns what', [
+        p('Tokens and components solve the maintainability problem. They don\'t solve the ownership problem, which is how residents ended up seeing contradictory information on the same topic in two different places.'),
+        p('The repeatable mechanism was a custom stakeholder-decision tool: a full site crawl fed into a keep/merge/archive/move interface that let stakeholders make a fast, structured call on every page, using clear criteria instead of an ad hoc spreadsheet.'),
+        callout('The decision', 'Idaho.gov as directory; individual agencies as the single source of truth for their own content.'),
+        { t: 'stats', items: [
+          { number: '93 → 29', label: 'primary navigation links', color: 'aqua', compact: true },
+          { number: '69%', label: 'reduction in primary navigation', color: 'coral', compact: true },
+          { number: '8 → 0', label: 'broken links', color: 'aqua', compact: true },
+        ] },
+      ]),
+      ch('Outcome', 'Three things it never had', [
+        p('Closing the gap left idaho.gov with a 75-token semantic layer built on 74 primitives plus a 37-token typography system, all portable to real CSS; a single governed component library running consistently across every major page type; and a defined governance process that cut primary navigation from 93 links to 29.'),
+        p('None of these were bolted on after the fact. Accessibility (WCAG 2.1 AA) was built into the token and component layers from the start. And because every layer was built with more than idaho.gov in mind, the same foundation soon became the starting point for another public-sector project\'s design system.'),
+      ]),
+    ],
+    related: [
+      { href: '/art-creative-direction/modernizing-idaho-gov/', title: 'Modernizing idaho.gov', client: 'State website modernization', relationship: 'Same project, as a direction story' },
+      { href: '/ux-ui-design/one-system-three-state-sites/', title: 'One system, three state sites', client: 'Design system extension', relationship: 'Where this system went next' },
+    ],
+    next: { label: 'Next case study', href: '/ux-ui-design/one-system-three-state-sites/' },
   },
 ];
