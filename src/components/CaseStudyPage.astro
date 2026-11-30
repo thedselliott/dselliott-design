@@ -130,7 +130,8 @@ const imageLightboxes = s.chapters.flatMap((c) => c.blocks).filter((b): b is Ext
   .cs-gallery__open :global(img) { inline-size: 100%; block-size: 100%; object-fit: cover; }
   .cs-gallery__open :global(img.is-contained) { object-fit: contain; }
 
-  .cs-chapter { display: grid; gap: 20px; padding: 64px var(--gutter) 0; scroll-margin-block-start: 64px; }
+  /* Mobile: land a jumped-to chapter (chapter menu or a deep link) with its eyebrow clear of the fixed back tab. */
+  .cs-chapter { display: grid; gap: 20px; padding: 64px var(--gutter) 0; scroll-margin-block-start: 112px; }
   .cs-chapter__body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; min-inline-size: 0; }
   .cs-p { margin: 0; color: var(--color-text-secondary); }
   .cs-p :global(a) { color: var(--color-text-primary); }
