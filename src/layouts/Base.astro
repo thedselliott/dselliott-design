@@ -8,9 +8,16 @@ interface Props {
   title: string;
   description: string;
   noindex?: boolean;
+  /** Home only: Person structured data (name, role, LinkedIn) for search results. */
+  person?: boolean;
 }
 
-const { title, description, noindex = false } = Astro.props;
+const { title, description, noindex = false, person = false } = Astro.props;
+const personData = {
+  '@context': 'https://schema.org', '@type': 'Person',
+  name: 'Don S. Elliott', jobTitle: 'Art Director, Brand, UX/UI and Web Designer',
+  url: Astro.site?.href, sameAs: ['https://www.linkedin.com/in/dselliott'],
+};
 const canonical = new URL(Astro.url.pathname, Astro.site);
 ---
 
@@ -23,6 +30,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     {noindex && <meta name="robots" content="noindex, nofollow" />}
+    {person && <script type="application/ld+json" set:html={JSON.stringify(personData)} />}
     <meta name="generator" content={Astro.generator} />
     <link rel="preload" href="/fonts/lato/LatoLatin-Regular.woff2" as="font" type="font/woff2" crossorigin />
     <!-- Apply saved Display settings before the page draws, so there's no flash of the wrong theme or of motion. -->
