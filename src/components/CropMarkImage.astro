@@ -13,7 +13,7 @@ interface Props {
 }
 const { src, darkSrc, alt, caption, sizes = '(min-width: 1024px) 773px, calc(100vw - 68px)', loading, ratio, fit = 'contain', lightbox } = Astro.props;
 const Wrap = lightbox ? 'button' : 'div';
-const wrapAttrs = lightbox ? { type: 'button', 'aria-haspopup': 'dialog', 'data-lightbox-open': lightbox.id, 'data-index': lightbox.index ?? 0 } : {};
+const wrapAttrs = lightbox ? ({ type: 'button', 'aria-haspopup': 'dialog', 'data-lightbox-open': lightbox.id, 'data-index': lightbox.index ?? 0 } as const) : {};
 ---
 <figure class="crop-image">
   <div class="crop-image__frame">
