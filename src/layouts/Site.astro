@@ -25,7 +25,7 @@ const path = Astro.url.pathname;
 const enc = (t: string) => [...t].map((c) => `&#${c.charCodeAt(0)};`).join('');
 const noticeLink = `<a href="${enc('mailto:thedselliott@gmail.com')}">let me know</a>`;
 ---
-<Base title={title} description={description} noindex={noindex}>
+<Base title={title} description={description} noindex={noindex} person={home}>
   <!-- Comes first in the code so keyboard users reach it early (build plan tab order: skip link, logo,
        site notice, Display settings and Menu, then the page), though it sits at the edges of the screen. -->
   <FilmTexture slot="before-main" />
