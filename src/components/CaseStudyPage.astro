@@ -116,7 +116,10 @@ const imageLightboxes = s.chapters.flatMap((c) => c.blocks).filter((b): b is Ext
   .cs-opening__tag { color: var(--color-decorative-ink); font-weight: 300; font-size: 15px; line-height: 1.6; }
   .cs-opening__tag .t-body-md-bold { font-size: 16px; }
   .cs-opening__intro { color: var(--color-text-secondary); }
-  .cs-opening__image :global(img) { inline-size: 100%; block-size: auto; aspect-ratio: var(--hero-ratio, 580 / 478); object-fit: cover; }
+  /* Hero and gallery images print onto the page like the crop-mark images: multiplied in Light so white
+     backgrounds drop out, and on the cream image plate in Dark. */
+  .cs-opening__image { background: var(--color-bg-image-plate); }
+  .cs-opening__image :global(img) { inline-size: 100%; block-size: auto; aspect-ratio: var(--hero-ratio, 580 / 478); object-fit: cover; mix-blend-mode: multiply; }
 
   .cs-glance { display: grid; gap: 20px; padding: 0 var(--gutter) 48px; }
 
@@ -127,7 +130,7 @@ const imageLightboxes = s.chapters.flatMap((c) => c.blocks).filter((b): b is Ext
   .cs-gallery ul { display: flex; gap: 12px; margin: 0; padding: 0 var(--gutter); list-style: none; inline-size: max-content; }
   .cs-gallery li { inline-size: 300px; scroll-snap-align: start; scroll-margin-inline-start: var(--gutter); }
   .cs-gallery__open { display: block; inline-size: 100%; aspect-ratio: var(--gallery-ratio, 4 / 3); padding: 0; border: 0; background: var(--color-bg-image-plate); cursor: zoom-in; overflow: clip; }
-  .cs-gallery__open :global(img) { inline-size: 100%; block-size: 100%; object-fit: cover; }
+  .cs-gallery__open :global(img) { inline-size: 100%; block-size: 100%; object-fit: cover; mix-blend-mode: multiply; }
   .cs-gallery__open :global(img.is-contained) { object-fit: contain; }
 
   /* Mobile: land a jumped-to chapter (chapter menu or a deep link) with its eyebrow clear of the fixed back tab. */
