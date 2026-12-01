@@ -136,6 +136,8 @@ const sizes = type === 'gallery' ? '(min-width: 1024px) 760px, calc(100vw - 40px
     aspect-ratio: var(--stage-ratio);
   }
   .lightbox--collection .lightbox__stage, .lightbox--plate .lightbox__stage { background: var(--color-bg-proof); }
+  /* On the cream proof plate, white backgrounds multiply away. (The charcoal gallery stage keeps its images as they are.) */
+  .lightbox--collection .lightbox__stage :global(img), .lightbox--plate .lightbox__stage :global(img) { mix-blend-mode: multiply; }
   .lightbox__stage :global(img) { inline-size: 100%; block-size: 100%; object-fit: contain; }
   .lightbox__caption { display: flex; justify-content: space-between; align-items: start; gap: var(--spacing-6); }
   .lightbox__text { display: grid; gap: var(--spacing-1); justify-items: start; }
