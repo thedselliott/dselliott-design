@@ -7,13 +7,14 @@ import Rule from './Rule.astro';
 import GridTile from './GridTile.astro';
 import Lightbox from './Lightbox.astro';
 import EdgeTab from './EdgeTab.astro';
+import ArrowLink from './ArrowLink.astro';
 import OtherAreas from './OtherAreas.astro';
-import { roleFor } from '../data/groups';
+import { roleFor, areaFor } from '../data/groups';
 import type { Collection } from '../data/collections';
 interface Props { collection: Collection }
 const { collection: c } = Astro.props;
 const lb = `lb-${c.slug}`;
-const roles = c.otherAreas.map((slug) => ({ label: roleFor[slug], href: `/${slug}/` }));
+const roles = c.otherAreas.map((slug) => ({ label: roleFor[slug], area: areaFor[slug], href: `/${slug}/` }));
 ---
 <Site title={`${c.title} | Don S. Elliott`} description={c.description} back={{ label: c.areaLabel, href: `/${c.area}/` }}>
   <div class="collection-page">
@@ -21,10 +22,13 @@ const roles = c.otherAreas.map((slug) => ({ label: roleFor[slug], href: `/${slug
       <h1 class="t-page-title">{c.title}</h1>
       <p class="collection-page__intro t-body-md">{c.intro}</p>
     </div>
-    <div class="collection-page__rule"><Rule /></div>
+    <div class="collection-page__rule"><Rule emphasis="subtle" /></div>
     <ul class="collection-page__grid">
       {c.items.map((it, i) => (
-        <li><GridTile src={it.src} hoverSrc={it.hover} alt={it.alt} title={it.title} aspect={c.aspect} lightbox={lb} index={i} headingLevel={2} /></li>
+        <li>
+          <GridTile src={it.src} hoverSrc={it.hover} alt={it.alt} title={it.title} aspect={c.aspect} lightbox={lb} index={i} headingLevel={2} />
+          {c.tileLinks && it.caseStudy && <ArrowLink href={it.caseStudy} label="See the case study" aria-label={`See the case study: ${it.title}`} />}
+        </li>
       ))}
     </ul>
     {c.next && <div class="collection-page__next"><EdgeTab href={c.next.href} label={c.next.label} direction="forward" /></div>}
@@ -41,12 +45,15 @@ const roles = c.otherAreas.map((slug) => ({ label: roleFor[slug], href: `/${slug
   .collection-page__intro { color: var(--color-text-secondary); }
   .collection-page__rule { padding: 0 var(--layout-page-margin) 32px; }
   .collection-page__grid { display: grid; gap: 32px; margin: 0; padding: 0 var(--layout-page-margin) 64px; list-style: none; }
+  /* A tile's case study link sits 4px under its caption (Figma "Case study link"). */
+  .collection-page__grid > li { display: grid; gap: 4px; align-content: start; justify-items: start; }
+  .collection-page__grid > li > :global(:first-child) { justify-self: stretch; }
   .collection-page__next { display: flex; justify-content: flex-end; padding: 64px 0 48px; }
   .collection-page__other { padding: 0 var(--layout-page-margin) 48px; }
 
   @media (min-width: 1024px) {
     :global(main:has(.collection-page)) { padding-block-start: 184px; }
-    .collection-page__title-row { grid-template-columns: 773fr 387fr; gap: 40px; align-items: start; padding: 24px var(--layout-page-margin) 32px; }
+    .collection-page__title-row { grid-template-columns: 773fr 387fr; gap: 40px; align-items: end; padding: 24px var(--layout-page-margin) 32px; }
     .collection-page__rule { padding-block-end: 48px; }
     .collection-page__grid { grid-template-columns: repeat(3, 1fr); gap: 56px 24px; padding-block-end: 120px; }
     .collection-page__next { padding: 96px 0 48px; }

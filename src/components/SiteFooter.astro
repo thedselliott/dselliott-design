@@ -2,9 +2,11 @@
 // Library: Site Footer. Subtle rule; email and LinkedIn (44px targets); copyright.
 import Rule from './Rule.astro';
 import SocialLinks from './SocialLinks.astro';
+interface Props { home?: boolean }
+const { home = false } = Astro.props;
 const year = 2026;
 ---
-<footer class="site-footer">
+<footer class:list={['site-footer', home && 'site-footer--home']}>
   <Rule emphasis="subtle" />
   <div class="site-footer__row">
     <SocialLinks />
@@ -14,6 +16,8 @@ const year = 2026;
 
 <style>
   .site-footer { display: grid; gap: var(--spacing-4); padding: 40px var(--layout-page-margin) 156px; }
+  /* Home (Figma): the role sections end with only 40px of their own, so the footer adds 120px above its rule. */
+  @media (min-width: 1024px) { .site-footer--home { padding-block-start: 120px; } }
   .site-footer__row { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-4); }
   .site-footer__copy { margin: 0; color: var(--color-text-muted); }
 </style>
