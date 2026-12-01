@@ -50,9 +50,13 @@ import { areas } from '../data/site';
 </script>
 
 <style>
-  /* Mobile stacks from the top, just under the logo (and the notice, while it's shown), as in the Figma frame;
-     desktop centers the two columns in the window. */
-  .not-found { display: grid; gap: 24px; align-content: start; padding: 16px var(--layout-page-margin) 140px; }
+  /* Centered in the window like the Home hero: the 404 takes over the page's top space and keeps equal room
+     above and below (clear of the fixed logo and the bottom buttons). Taller than the window, it simply scrolls. */
+  :global(main:has(.not-found)) { padding-block-start: 0 !important; }
+  .not-found {
+    display: grid; gap: 24px; align-content: center; box-sizing: border-box; min-block-size: 100svh;
+    padding: 104px var(--layout-page-margin);
+  }
   .not-found__text { display: grid; justify-items: start; gap: 12px; order: 2; }
   .not-found__face { position: relative; order: 1; inline-size: 240px; aspect-ratio: 1; justify-self: center; }
   /* Misregistered numerals, like the name lettering: coral and aqua plates offset behind the ink. */
@@ -70,7 +74,7 @@ import { areas } from '../data/site';
     .not-found__body { font-size: var(--text-body-md-size); line-height: var(--text-body-md-line-height); }
   }
   @media (min-width: 1024px) {
-    .not-found { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; align-content: center; align-items: center; padding: 120px 120px 140px; min-block-size: 100svh; box-sizing: border-box; }
+    .not-found { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; align-items: center; padding: 88px 120px; }
     .not-found__text { order: 1; gap: 16px; }
     .not-found__face { order: 2; inline-size: min(572px, 100%); }
     .not-found__code { font-size: 220px; text-shadow: -5px 5px 0 var(--color-decorative-coral), 7px 7px 0 var(--color-decorative-aqua); }
