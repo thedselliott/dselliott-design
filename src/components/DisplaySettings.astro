@@ -41,7 +41,8 @@ const { id = 'display-settings' } = Astro.props;
     const radios = [...settings.querySelectorAll<HTMLInputElement>('input[type="radio"]')];
     // Reflect what's in effect now (saved choice, or the device's reduced-motion setting).
     pause.setAttribute('aria-checked', String(root.dataset.motion === 'paused'));
-    radios.forEach((r) => { r.checked = r.value === (root.dataset.theme || 'system'); });
+    // The 404's lights-out borrows Dark for that page only; themeChoice keeps the visitor's own setting.
+    radios.forEach((r) => { r.checked = r.value === (root.dataset.themeChoice || root.dataset.theme || 'system'); });
     pause.addEventListener('switch-change', (e) => {
       const paused = (e as CustomEvent<{ checked: boolean }>).detail.checked;
       root.dataset.motion = paused ? 'paused' : 'playing';
@@ -49,6 +50,7 @@ const { id = 'display-settings' } = Astro.props;
     });
     radios.forEach((r) => r.addEventListener('change', () => {
       root.dataset.theme = r.value;
+      delete root.dataset.themeChoice;
       save('theme', r.value);
     }));
   });
