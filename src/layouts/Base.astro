@@ -3,6 +3,7 @@ import '../styles/fonts.css';
 import '@fontsource-variable/funnel-display';
 import '@fontsource/nothing-you-could-do';
 import '../styles/global.css';
+import { existsSync } from 'node:fs';
 
 interface Props {
   title: string;
@@ -19,6 +20,10 @@ const personData = {
   url: Astro.site?.href, sameAs: ['https://www.linkedin.com/in/dselliott'],
 };
 const canonical = new URL(Astro.url.pathname, Astro.site);
+// Social preview card (Figma "SHARE · <path>", exported to public/og as <path with / as -->.jpg). Pages without
+// their own card (the 404, dev previews) use Home's.
+const ogName = Astro.url.pathname.replace(/^\/|\/$/g, '').replace(/\//g, '--') || 'home';
+const ogImage = new URL(`/og/${existsSync(`public/og/${ogName}.jpg`) ? ogName : 'home'}.jpg`, Astro.site);
 ---
 
 <!doctype html>
@@ -34,6 +39,17 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <!-- Social previews (Open Graph, also read by LinkedIn, Slack and iMessage; Twitter/X large card). -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Don S. Elliott" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${title.split(' | ')[0]}: preview card from the portfolio of Don S. Elliott`} />
+    <meta name="twitter:card" content="summary_large_image" />
     {person && <script type="application/ld+json" set:html={JSON.stringify(personData)} />}
     <meta name="generator" content={Astro.generator} />
     <link rel="preload" href="/fonts/lato/LatoLatin-Regular.woff2" as="font" type="font/woff2" crossorigin />
