@@ -1,7 +1,8 @@
 ---
 // Case study color palette (Figma "Grid · Color palette"): live-text swatches, 184px square and 12px apart,
 // four across on desktop. On mobile (Figma "Gallery · Color palette") they're 160px cards in a sideways
-// slider that bleeds to the screen edges and fades there. Each names the color with its CMYK, RGB and HEX values, set in
+// slider that bleeds to the screen edges and fades there. Between the two designs the grid drops to three
+// (or two) across, so the 184px squares never push past the column. Each names the color with its CMYK, RGB and HEX values, set in
 // cream on dark colors and charcoal on light ones. Swatch colors are the client's, so they don't change with
 // the theme; very light swatches get a hairline so they hold their edge on the cream page.
 export interface Swatch { name: string; cmyk: string; rgb: string; hex: string; fill: string; ink: 'light' | 'dark'; outline?: boolean }
@@ -42,7 +43,7 @@ const { swatches, label } = Astro.props;
   .swatch dd { font-weight: 600; line-height: 1.3; }
   @media (min-width: 1024px) {
     .swatches-wrap { margin-inline: 0; }
-    .swatches { display: grid; grid-template-columns: repeat(4, 184px); padding: 0; overflow: visible; -webkit-mask-image: none; mask-image: none; }
+    .swatches { display: grid; grid-template-columns: repeat(auto-fill, 184px); padding: 0; overflow: visible; -webkit-mask-image: none; mask-image: none; }
     .swatch { aspect-ratio: 1; gap: 12px; padding: 12px 15px; }
   }
 </style>
