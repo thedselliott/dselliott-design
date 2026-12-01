@@ -15,7 +15,7 @@ const spring = springEasing(1, 400, 22, 600);
 ---
 <div class="crop-show" role="group" aria-label={label} data-crop-show style={`--window-ratio: ${first.width} / ${first.height}; --ease-open: ${spring}${windowWidth ? `; --window-max: ${windowWidth}px` : ''}`}>
   <div class="crop-show__window">
-    {images.map((im, i) => <Photo src={im.src} alt={im.alt} sizes={sizes} loading={i === 0 ? 'eager' : 'lazy'} class={i === 0 ? 'is-current' : undefined} />)}
+    {images.map((im, i) => <Photo src={im.src} alt={im.alt} sizes={sizes} loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : undefined} class={i === 0 ? 'is-current' : undefined} />)}
   </div>
   <span class="crop-show__marks" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
 </div>
@@ -58,7 +58,9 @@ const spring = springEasing(1, 400, 22, 600);
   .crop-show__window {
     display: grid;
     aspect-ratio: var(--window-ratio);
-    background: var(--color-bg-image-plate);
+    /* The clip-path isolates the window, so multiply can't reach the page behind it: give it the page color
+       underneath (and the cream image plate over that in Dark) so white backgrounds still drop out. */
+    background: linear-gradient(var(--color-bg-image-plate), var(--color-bg-image-plate)), var(--color-bg-page);
     clip-path: inset(0);
     transition: clip-path var(--duration-slideshow) var(--ease);
   }

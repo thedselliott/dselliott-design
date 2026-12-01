@@ -1,6 +1,11 @@
 /* Lato 2.015 (LatoLatin web subset) from latofonts.com, SIL Open Font License 1.1 (public/fonts/lato/OFL.txt).
    Lato 2.0 is used instead of the Google Fonts version because the design uses
-   SemiBold (600) and ExtraBold (800, Lato's "Heavy"), which Google's Lato doesn't include. */
+   SemiBold (600) and ExtraBold (800, Lato's "Heavy"), which Google's Lato doesn't include.
+   Trimmed with fontTools (about 44KB to 20KB each) to Western European letters, curly quotes, dashes and
+   common symbols, keeping kerning and ligatures. To redo it from the latofonts.com files:
+   pyftsubset <file> --flavor=woff2 --layout-features='*' --unicodes="U+0020-007E,U+00A0-00FF,U+0131,
+   U+0152-0153,U+02C6,U+02DA,U+02DC,U+2013-2014,U+2018-201A,U+201C-201E,U+2020-2022,U+2026,U+2030,
+   U+2039-203A,U+2044,U+20AC,U+2122,U+2212" */
 @font-face { font-family: 'Lato'; src: url('/fonts/lato/LatoLatin-Regular.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
 @font-face { font-family: 'Lato'; src: url('/fonts/lato/LatoLatin-Italic.woff2') format('woff2'); font-weight: 400; font-style: italic; font-display: swap; }
 @font-face { font-family: 'Lato'; src: url('/fonts/lato/LatoLatin-Semibold.woff2') format('woff2'); font-weight: 600; font-style: normal; font-display: swap; }

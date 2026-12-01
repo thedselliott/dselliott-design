@@ -103,3 +103,8 @@ a { color: inherit; text-underline-offset: 0.15em; }
     font-size: var(--text-display-xl-size); line-height: var(--text-display-xl-line-height); letter-spacing: var(--text-display-xl-letter-spacing);
   }
 }
+/* Narrower than the 390px Mobile design, Display/LG scales down with the screen (52px at 390, about 41.5px at
+   320) so single long words like "Modernizing" still fit and nothing scrolls sideways (WCAG 1.4.10 Reflow). */
+@media (max-width: 389.98px) {
+  .t-page-title, .t-display-lg { font-size: min(var(--text-display-lg-size), calc(15vw - 6.5px)); }
+}

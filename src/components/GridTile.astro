@@ -15,7 +15,7 @@ const H = `h${headingLevel}` as "h2" | "h3" | "h4";
 ---
 <article class={`grid-tile grid-tile--${aspect}`} data-state={state}>
   <div class="grid-tile__image">
-    <Photo src={src} alt={alt} sizes={sizes} class="grid-tile__rest" />
+    <Photo src={src} alt={alt} sizes={sizes} class="grid-tile__rest" loading={index < 2 ? 'eager' : 'lazy'} fetchpriority={index === 0 ? 'high' : undefined} />
     {hoverSrc && <Photo src={hoverSrc} alt="" sizes={sizes} class="grid-tile__hover" />}
   </div>
   <div class="grid-tile__caption">

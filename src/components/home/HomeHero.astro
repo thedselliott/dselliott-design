@@ -55,4 +55,7 @@ const { roles } = Astro.props;
     54%, 100% { translate: 0 0; }
   }
   :global(:root[data-motion='paused']) .home-hero__hand { animation: none; }
+  /* Below the 1440 design the ring scales down but its outer labels still reach about 20px past it, so keep that
+     room on the right; at 1440 and up there's space to spare, as in Figma. */
+  @media (min-width: 1024px) and (max-width: 1439.98px) { .home-hero { padding-inline-end: 24px; } }
 </style>

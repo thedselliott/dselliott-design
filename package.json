@@ -17,7 +17,10 @@
     "check:html": "html-validate \"dist/**/*.html\"",
     "check:links": "linkinator dist --recurse --check-fragments --skip \"^https?://(?!localhost|127\\\\.0\\\\.0\\\\.1)\"",
     "check:a11y": "node scripts/a11y.mjs",
-    "verify": "npm run check:tokens && npm run check && npm run build && npm run check:html && npm run check:links && npm run check:a11y"
+    "verify": "npm run check:tokens && npm run check && npm run build && npm run check:html && npm run check:links && npm run check:a11y",
+    "qa:keyboard": "node scripts/qa-keyboard.mjs",
+    "qa:responsive": "node scripts/qa-responsive.mjs",
+    "qa:browsers": "node scripts/qa-browsers.mjs"
   },
   "dependencies": {
     "@fontsource-variable/funnel-display": "^5.3.0",
@@ -28,6 +31,7 @@
     "@astrojs/check": "^0.9.12",
     "@axe-core/playwright": "^4.14.1",
     "html-validate": "^11.23.0",
+    "lighthouse": "^13.6.0",
     "linkinator": "^8.1.0",
     "playwright": "^1.65.1",
     "typescript": "^6.0.3",
