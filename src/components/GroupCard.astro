@@ -41,14 +41,22 @@ const titleId = id ? `${id}-title` : undefined;
     -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--layout-edge-fade), #000 calc(100% - var(--layout-edge-fade)), transparent);
     mask-image: linear-gradient(to right, transparent, #000 var(--layout-edge-fade), #000 calc(100% - var(--layout-edge-fade)), transparent);
   }
+  /* The edge-fade mask isolates the slider, so its images can't multiply onto the page one by one. In Light the
+     whole slider multiplies instead (white backgrounds drop out, grain shows through); in Dark each image keeps
+     its cream plate and the flagged ones multiply onto that. */
+  .group-card__slider { mix-blend-mode: multiply; }
+  :global(:root[data-theme='dark']) .group-card__slider { mix-blend-mode: normal; }
+  @media (prefers-color-scheme: dark) { :global(:root[data-theme='system']) .group-card__slider { mix-blend-mode: normal; } }
   .group-card__slider::-webkit-scrollbar { display: none; }
   .group-card__slider:focus-visible { outline-offset: -3px; }
   .group-card__slider ul { display: flex; gap: var(--spacing-6); inline-size: max-content; margin: 0; padding: 0 var(--layout-page-margin); list-style: none; }
   .group-card__slider :global(li) { flex: none; inline-size: var(--layout-slider-image); scroll-snap-align: start; scroll-margin-inline-start: var(--layout-page-margin); }
-  /* overflow: clip lets aspect-ratio win over the images inside, so every box keeps its shape. */
-  .group-card__slider :global(li > *) { display: grid; inline-size: 100%; aspect-ratio: 4 / 3; overflow: clip; background: var(--color-bg-image-plate); }
+  /* Size containment lets aspect-ratio win over the images inside (a lightbox button otherwise grows to fit a
+     tall image), so every box keeps its shape: 461 x 346 at 4:3, as in Figma. */
+  .group-card__slider :global(li > *) { display: grid; inline-size: 100%; aspect-ratio: 4 / 3; overflow: clip; contain: size; background: var(--color-bg-image-plate); }
   @media (min-width: 1024px) { .group-card__slider :global(li > *) { aspect-ratio: var(--card-aspect); } }
   .group-card__slider :global(img) { display: block; inline-size: 100%; block-size: 100%; object-fit: contain; }
   .group-card__slider :global(.is-cover img) { object-fit: cover; }
+  .group-card__slider :global(.is-multiply img) { mix-blend-mode: multiply; }
   .group-card__summary { max-inline-size: var(--layout-measure); margin: 0; color: var(--color-text-secondary); }
 </style>

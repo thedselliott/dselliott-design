@@ -30,8 +30,12 @@ const H = `h${headingLevel}` as "h2" | "h3" | "h4";
   .grid-tile { position: relative; display: grid; gap: 14px; align-content: start; }
   .grid-tile__image { display: grid; }
   .grid-tile__image :global(img) { grid-area: 1 / 1; inline-size: 100%; block-size: 100%; transition: opacity var(--duration-slow) var(--easing-standard); }
-  .grid-tile--square-plain .grid-tile__image { aspect-ratio: 1; background: var(--color-bg-image-plate); }
+  /* Plate: 322 x 384 on mobile, square on desktop (Figma Grid Tile). */
+  .grid-tile--square-plain .grid-tile__image { aspect-ratio: 322 / 384; background: var(--color-bg-image-plate); }
+  @media (min-width: 1024px) { .grid-tile--square-plain .grid-tile__image { aspect-ratio: 1; } }
   .grid-tile--square-plain .grid-tile__image :global(img) { object-fit: contain; mix-blend-mode: multiply; }
+  /* Original shape on desktop; on mobile Figma fits it into a 322 x 240 box. */
+  @media (max-width: 1023.98px) { .grid-tile--original .grid-tile__image { aspect-ratio: 322 / 240; contain: size; grid-template: 100% / 100%; } .grid-tile--original .grid-tile__image :global(img) { object-fit: contain; } }
   .grid-tile :global(.grid-tile__hover) { opacity: 0; }
   .grid-tile:has(:global(.grid-tile__hover)):is(:hover, :focus-within, [data-state]) :global(.grid-tile__rest) { opacity: 0; }
   .grid-tile:is(:hover, :focus-within, [data-state]) :global(.grid-tile__hover) { opacity: 1; }

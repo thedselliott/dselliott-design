@@ -16,6 +16,8 @@ export interface Collection {
   slug: string; area: string; areaLabel: string; title: string; intro: string;
   aspect: 'square-plain' | 'original'; items: Item[]; next?: { label: string; href: string };
   otherAreas: string[]; description: string;
+  /** Show "See the case study" under tiles that have one (Figma does this on Logos only). */
+  tileLinks?: boolean;
 }
 const item = (folder: string, key: string, title: string, alt: string, caseStudy?: string): Item => ({
   title, alt, caseStudy, src: img(`${folder}/${key}`), hover: opt(`${folder}/${key}-hover`), large: opt(`${folder}/${key}-large`),
@@ -23,7 +25,7 @@ const item = (folder: string, key: string, title: string, alt: string, caseStudy
 
 export const collections: Collection[] = [
   {
-    slug: 'logos', area: 'brand-design', areaLabel: 'Brand Design', title: 'Logos', aspect: 'square-plain',
+    slug: 'logos', area: 'brand-design', areaLabel: 'Brand Design', title: 'Logos', aspect: 'square-plain', tileLinks: true,
     intro: 'Marks are some of my favorite things to make. Select any logo for a closer look, and look for the ones with a case study behind them.',
     description: 'Fourteen logos by Don S. Elliott, from monograms to full lockups.',
     next: { label: 'Next collection', href: '/brand-design/print/' },

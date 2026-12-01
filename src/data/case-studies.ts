@@ -17,13 +17,16 @@ export type Block =
   | { t: 'links'; label: string; links: { href: string; label: string }[] }
   | { t: 'swatches'; label: string; items: Swatch[] }
   | { t: 'slider'; label: string; items: { src: ImageMetadata; alt: string; caption: string }[] }
-  | { t: 'image'; src: ImageMetadata; alt: string; ratio?: string; fit?: 'contain' | 'cover'; lightbox?: string; width?: number; mobileSrc?: ImageMetadata }
+  | { t: 'image'; src: ImageMetadata; alt: string; ratio?: string; mobileRatio?: string; fit?: 'contain' | 'cover'; lightbox?: string; width?: number; mobileSrc?: ImageMetadata }
   | { t: 'stats'; items: { number: string; label: string; color: 'aqua' | 'coral'; compact?: boolean }[] };
 export interface Chapter { id: string; name: string; title: string; blocks: Block[] }
 export interface CaseStudy {
   area: string; areaLabel: string; slug: string; title: string; eyebrow: string; subtitle: string; intro: string;
   description: string;
-  hero: { slides: Pic[]; windowWidth?: number } | { image: Pic; ratio?: string };
+  /** Slideshow hero. `windowWidth` caps the window below desktop. `desk` is the Figma desktop layout: the window
+      (crop marks frame it), the image box inside it when smaller or larger than the window, and the stage height
+      the window centers in. */
+  hero: { slides: Pic[]; windowWidth?: number; desk?: { window: [number, number]; image?: [number, number]; stage: number } } | { image: Pic; ratio?: string };
   facts: { label: string; value: string }[];
   gallery?: Pic[];
   /** Gallery tile and lightbox shape when it isn't 4:3 (Figma: Building Narwhal's are 590 x 369). */
@@ -36,7 +39,7 @@ const slug = (s: string) => s.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0
 const ch = (name: string, title: string, blocks: Block[]): Chapter => ({ id: slug(name), name, title, blocks });
 const p = (text: string): Block => ({ t: 'p', text });
 const callout = (label: string, text: string): Block => ({ t: 'callout', label, text });
-const image = (name: string, alt: string, { mobile, ...opts }: { ratio?: string; fit?: 'contain' | 'cover'; lightbox?: string; width?: number; mobile?: string } = {}): Block =>
+const image = (name: string, alt: string, { mobile, ...opts }: { ratio?: string; mobileRatio?: string; fit?: 'contain' | 'cover'; lightbox?: string; width?: number; mobile?: string } = {}): Block =>
   ({ t: 'image', src: img(name), alt, ...opts, ...(mobile ? { mobileSrc: img(mobile) } : {}) });
 
 const navAlt = {
@@ -144,7 +147,7 @@ export const caseStudies: CaseStudy[] = [
     title: 'Evolving the Tribute Media brand', eyebrow: 'Agency brand refresh', subtitle: 'Brand design',
     intro: 'Tribute Media had grown from a small web shop into a full-service marketing agency, but its brand still dated from 2007. As Art Director, I refreshed the logo, mark, type and color palette to give the agency a more distinctive look everywhere it showed up.',
     description: 'How Don S. Elliott refreshed Tribute Media’s 2007 brand: logo, mark, type and a color system built for the social team.',
-    hero: { slides: [
+    hero: { desk: { window: [548, 446], stage: 478 }, slides: [
       { src: img('tribute-slide-1'), alt: 'The Tribute Media logo, refreshed: the original wordmark with its ring mark, and the new wordmark.' },
       { src: img('tribute-slide-2'), alt: 'Before and after: the original ring mark and the new “tm” mark in a blue hexagon.' },
     ] },
@@ -193,7 +196,7 @@ export const caseStudies: CaseStudy[] = [
     title: 'Giving link builders a mark of their own', eyebrow: 'SEO agency rebrand', subtitle: 'Brand design',
     intro: 'Page One Power, a link-building agency in Eagle, Idaho, had reached a growth crossroads. Their mark read as an earbud, and nothing in the brand said what they did. I rebuilt the identity around the link itself, then carried it through color, type, photography, a brand guide and the art direction of a new website.',
     description: 'How Don S. Elliott rebuilt Page One Power’s identity around the link itself: a P that links, plus color, type, a brand guide and website art direction.',
-    hero: { windowWidth: 346, slides: [
+    hero: { desk: { window: [432, 446], image: [346, 357], stage: 478 }, windowWidth: 346, slides: [
       { src: img('pop-slide-1'), alt: 'Before and after: the original Page One Power logo with its round P mark, and the new logo with a P formed from a chain link.' },
       { src: img('pop-slide-2'), alt: 'The original round P mark beside the new chain-link P.' },
     ] },
@@ -230,7 +233,7 @@ export const caseStudies: CaseStudy[] = [
         p('On the website, content and information architecture weren’t in scope, and with link-building experts you have to be careful not to undo their hard-won work. Our web team designed and built the site under my art direction, using the new visuals to break up long pages. Case studies and blog posts got more visual weight to put proof of success in front of visitors, and better type, new icons and the service tiles made dense pages easier to read.'),
         image('pop-website', 'The Page One Power website on a laptop and phone.'),
         p('Business cards weren’t in scope either, but when the client needed them in a hurry, I had print-ready files at their printer the same day they asked.'),
-        image('pop-business-cards', 'Page One Power business cards in blue and dark teal with the chain-link P.', { ratio: '773 / 400' }),
+        image('pop-business-cards', 'Page One Power business cards in blue and dark teal with the chain-link P.', { ratio: '773 / 400', mobileRatio: '322 / 293' }),
         callout('Why the guide mattered', 'With the standards in place, a same-day turnaround was easy.'),
       ]),
       ch('Outcome', 'A brand they couldn’t wait to roll out', [
@@ -246,7 +249,7 @@ export const caseStudies: CaseStudy[] = [
     title: 'An edgy logo for an extreme sandwich', eyebrow: 'Restaurant rebrand', subtitle: 'Brand design',
     intro: 'Meltz Extreme Grilled Cheese had won national fans with sandwiches that break every rule, and the owner was ready to grow through licensing. As Art Director, I designed a literally “edgy” wordmark, a stackable lockup, a secondary mark, brand guidelines and a new website. The brand now runs across signage, merch and licensed locations.',
     description: 'How Don S. Elliott designed an edgy, stackable brand for Meltz Extreme Grilled Cheese as it grew through licensing.',
-    hero: { windowWidth: 346, slides: [
+    hero: { desk: { window: [432, 368], image: [346, 282], stage: 400 }, windowWidth: 346, slides: [
       { src: img('meltz-slide-1'), alt: 'The original Meltz Extreme Grilled Cheese logo.' },
       { src: img('meltz-slide-2'), alt: 'The new Meltz Extreme lockup: jagged orange “Meltz” lettering over “Extreme” and “grilled cheese,” topped with the secondary mark.' },
     ] },
@@ -298,7 +301,7 @@ export const caseStudies: CaseStudy[] = [
     title: 'Building Narwhal', eyebrow: 'Agency website system', subtitle: 'Art & creative direction',
     intro: 'At Tribute Media, we kept outgrowing every base we built websites on, so we made our own: Narwhal, a Drupal system of components that looked great out of the box and could scale to enterprise sites. I led every design aspect of it, and it went on to power hundreds of sites. After a larger agency acquired Tribute Media, Narwhal helped turn around its web department, and I went from web designer to Creative Director of web.',
     description: 'How Don S. Elliott led the design of Narwhal, the website system behind hundreds of sites, and used it to turn around an agency web department.',
-    hero: { windowWidth: 446, slides: [
+    hero: { desk: { window: [446, 446], stage: 478 }, windowWidth: 446, slides: [
       { src: img('narwhal-slide-1'), alt: 'A site built using Narwhal for Drupal, on a laptop and phone.' },
       { src: img('narwhal-slide-2'), alt: 'A site built using Narwhal for HubSpot, on a laptop and phone.' },
     ] },
@@ -333,7 +336,7 @@ export const caseStudies: CaseStudy[] = [
       ch('Design leadership', 'Designing the system, not just the sites', [
         p('I was responsible for every design aspect of Narwhal: a complementary Narwhal sub-brand, the component and page designs, and the visuals in the documentation.'),
         p('The name came from our mascot, Wally the Narwhal. He was a bit of an obsession for us, and narwhal memorabilia filled the office.'),
-        image('narwhal-wally', 'Wally, the Narwhal mascot: a grinning cartoon narwhal on a blue hexagon.', { ratio: '773 / 360', fit: 'cover' }),
+        image('narwhal-wally', 'Wally, the Narwhal mascot: a grinning cartoon narwhal on a blue hexagon.', { ratio: '773 / 360', mobileRatio: '1', fit: 'cover' }),
         p('Our developers maintained Narwhal and kept upgrading it. Because of how Drupal is built, we could roll upgrades out across every client site we hosted, which was most of them. I was part of the team that kept Narwhal top of mind across the organization.'),
         callout('Why it mattered', 'Fix it once, and every site gets better.'),
       ]),
@@ -420,7 +423,7 @@ export const caseStudies: CaseStudy[] = [
     title: 'Modernizing idaho.gov', eyebrow: 'State website modernization', subtitle: 'Art & creative direction',
     intro: 'The ask was to modernize idaho.gov. The opportunity was to rethink what the site was for: not a place where information lives, but a trusted path to it, with a visual language and design system the rest of the state could build on.',
     description: 'How Don S. Elliott led the direction of idaho.gov’s redesign: a directory instead of a second copy, and a visual language drawn from Idaho itself.',
-    hero: { slides: [
+    hero: { desk: { window: [548, 342], stage: 478 }, slides: [
       { src: img('modern-slide-1'), alt: 'The previous idaho.gov home page, with a photo of the Idaho State Capitol.' },
       { src: img('modern-slide-2'), alt: idahoAlt.hero },
     ] },
@@ -495,7 +498,7 @@ export const caseStudies: CaseStudy[] = [
     title: 'One system, three state sites', eyebrow: 'Design system extension', subtitle: 'UX/UI design',
     intro: 'A system’s real test is whether it can flex, evolve, and carry more than one project. I extended the idaho.gov design system to two more state sites, the Idaho Office of the State Board of Education and the Idaho Public Charter School Commission, built at the same time in about half the time.',
     description: 'How Don S. Elliott extended the idaho.gov design system to two more Idaho state sites, built at the same time in about half the time.',
-    hero: { windowWidth: 493, slides: [
+    hero: { desk: { window: [548, 336], image: [493, 449], stage: 478 }, windowWidth: 493, slides: [
       { src: img('one-slide-1'), alt: 'The redesigned Idaho State Board of Education home page on a laptop.' },
       { src: img('one-slide-2'), alt: idahoAlt.hero },
       { src: img('one-slide-3'), alt: 'The redesigned Idaho Public Charter School Commission home page on a laptop.' },

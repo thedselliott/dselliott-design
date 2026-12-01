@@ -14,6 +14,7 @@ export interface GalleryImage {
   hover?: ImageMetadata;   // collection/case-study cards: swaps on hover, links to the card's page
   large?: ImageMetadata;   // gallery cards: the bigger version shown in the lightbox
   fit?: 'contain' | 'cover';
+  multiply?: boolean;      // white background: multiply onto the page (Figma sets this per image)
 }
 export interface Card {
   id: string; eyebrow: string; title: string; summary: string; href: string; action: string;
@@ -79,10 +80,10 @@ export const groups: Group[] = [
         summary: 'Business cards, packaging, booklets and giveaways: the places a brand gets picked up and held.',
         href: '/brand-design/print/', action: 'View collection', kind: 'link', aspect: '16/10',
         images: [
-          { src: img('brand-print-1'), hover: img('brand-print-1-hover'), alt: 'Page One Power business cards in blue and dark teal with the chain-link P.' },
-          { src: img('brand-print-2'), hover: img('brand-print-2-hover'), alt: 'Round and square Florence Brewing coasters with the brewery badge.' },
-          { src: img('brand-print-3'), hover: img('brand-print-3-hover'), alt: 'A tote bag covered in a repeating Buy Idaho pattern.' },
-          { src: img('brand-print-4'), hover: img('brand-print-4-hover'), alt: 'Tribute Media business cards with the new “tm” mark.' },
+          { multiply: true, src: img('brand-print-1'), hover: img('brand-print-1-hover'), alt: 'Page One Power business cards in blue and dark teal with the chain-link P.' },
+          { multiply: true, src: img('brand-print-2'), hover: img('brand-print-2-hover'), alt: 'Round and square Florence Brewing coasters with the brewery badge.' },
+          { multiply: true, src: img('brand-print-3'), hover: img('brand-print-3-hover'), alt: 'A tote bag covered in a repeating Buy Idaho pattern.' },
+          { multiply: true, src: img('brand-print-4'), hover: img('brand-print-4-hover'), alt: 'Tribute Media business cards with the new “tm” mark.' },
         ],
       },
       {
@@ -90,7 +91,7 @@ export const groups: Group[] = [
         summary: 'The standards behind the identities: type, color, voice, and usage rules that keep a brand consistent wherever it shows up.',
         href: '/brand-design/style-guides-brand-boards/', action: 'View collection', kind: 'link', aspect: '16/10',
         images: [
-          { src: img('brand-guides-1'), alt: 'An open spread of the Hamilton Raye style guide, showing its table of contents.' },
+          { multiply: true, src: img('brand-guides-1'), alt: 'An open spread of the Hamilton Raye style guide, showing its table of contents.' },
           { src: img('brand-guides-2'), alt: 'An open spread of the Page One Power brand guide, “Additional Design Elements,” with photography and line icons.' },
           { src: img('brand-guides-3'), alt: 'The idaho.gov style guide cover, with a forest photo, peeling open to an inside page.' },
           { src: img('brand-guides-4'), alt: 'The Tribute Media brand quick reference sheet: logo, colors and type on one page.' },
@@ -126,7 +127,7 @@ export const groups: Group[] = [
           { src: img('brand-meltz-1'), alt: 'Before and after: the original Meltz logo above the new stacked lockup with jagged “Meltz” lettering.' },
           { src: img('brand-meltz-2'), alt: 'The Meltz Extreme secondary mark: an orange slice of bread crossed by an X, with “Est. 2012.”' },
           { src: img('brand-meltz-3'), alt: 'The Meltz type pairings: “Extreme Flavor Combinations!” set in a custom face based on Rock Salt, with Gagalin and Bangerz.' },
-          { src: img('brand-meltz-4'), alt: 'The Meltz Extreme website on a laptop and phone, headlined “The Science of Savory.”' },
+          { multiply: true, src: img('brand-meltz-4'), alt: 'The Meltz Extreme website on a laptop and phone, headlined “The Science of Savory.”' },
         ],
       },
     ],
@@ -151,10 +152,10 @@ export const groups: Group[] = [
         summary: 'Extending the idaho.gov design system to two more state agencies, built at the same time in about half the time.',
         href: '/ux-ui-design/one-system-three-state-sites/', action: 'Read case study', kind: 'lightbox', lightboxTitle: 'One system, three state sites', aspect: '4/3',
         images: [
-          { src: img('ux-three-1'), alt: 'The redesigned Idaho State Board of Education home page on a laptop.' },
-          { src: img('ux-three-2'), alt: 'The redesigned Idaho Public Charter School Commission home page on a laptop.' },
+          { multiply: true, src: img('ux-three-1'), alt: 'The redesigned Idaho State Board of Education home page on a laptop.' },
+          { multiply: true, src: img('ux-three-2'), alt: 'The redesigned Idaho Public Charter School Commission home page on a laptop.' },
           { src: img('ux-three-3'), large: img('ux-three-3-large'), alt: 'New components for OSBE: an upcoming events carousel and a sidebar information block.' },
-          { src: img('ux-three-4'), alt: 'The build flow: designs in Figma, through Claude using MCP, to a React prototype, then to a WordPress site.' },
+          { multiply: true, src: img('ux-three-4'), alt: 'The build flow: designs in Figma, through Claude using MCP, to a React prototype, then to a WordPress site.' },
         ],
       },
       {
@@ -188,6 +189,12 @@ export const groups: Group[] = [
     ],
   },
 ];
+
+/** Area names for the mobile "Other areas of expertise" links, by area slug. */
+export const areaFor: Record<string, string> = {
+  'art-creative-direction': 'Art/Creative Direction', 'brand-design': 'Brand Design',
+  'ux-ui-design': 'UX/UI Design', 'web-design': 'Web Design',
+};
 
 /** Role names for the "Other areas of expertise" ticker, by area slug. */
 export const roleFor: Record<string, string> = {

@@ -12,15 +12,17 @@ interface Props {
   src: ImageMetadata; darkSrc?: ImageMetadata; alt: string; caption?: string; sizes?: string; loading?: 'lazy' | 'eager';
   ratio?: string; fit?: 'contain' | 'cover'; lightbox?: { id: string; index?: number }; width?: number;
   mobileSrc?: ImageMetadata;
+  /** Frame shape below desktop, when Figma's mobile frame differs. */
+  mobileRatio?: string;
 }
-const { src, darkSrc, alt, caption, sizes = '(min-width: 1024px) 773px, calc(100vw - 68px)', loading, ratio, fit = 'contain', lightbox, width, mobileSrc } = Astro.props;
+const { src, darkSrc, alt, caption, sizes = '(min-width: 1024px) 773px, calc(100vw - 68px)', loading, ratio, fit = 'contain', lightbox, width, mobileSrc, mobileRatio } = Astro.props;
 const Wrap = lightbox ? 'button' : 'div';
 const wrapAttrs = lightbox ? ({ type: 'button', 'aria-haspopup': 'dialog', 'data-lightbox-open': lightbox.id, 'data-index': lightbox.index ?? 0 } as const) : {};
 ---
 <figure class="crop-image" style={width ? `max-inline-size: ${width}px` : undefined}>
   <div class="crop-image__frame">
     <Wrap class:list={['crop-image__plate', darkSrc && 'crop-image__plate--themed', ratio && 'crop-image__plate--fixed', mobileSrc && 'crop-image__plate--split', lightbox && 'crop-image__open']}
-      style={ratio ? `--plate-ratio: ${ratio}; --plate-fit: ${fit}` : undefined} {...wrapAttrs}>
+      style={ratio ? `--plate-ratio: ${ratio}; --plate-fit: ${fit}${mobileRatio ? `; --plate-ratio-m: ${mobileRatio}` : ''}` : undefined} {...wrapAttrs}>
       {mobileSrc && <Photo src={mobileSrc} alt={alt} sizes="calc(100vw - 68px)" loading={loading} class="crop-image__mobile" />}
       <Photo src={src} alt={alt} sizes={sizes} loading={loading} class:list={[darkSrc && 'only-light', mobileSrc && 'crop-image__desktop']} />
       {darkSrc && <Photo src={darkSrc} alt={alt} sizes={sizes} loading={loading} class="only-dark" />}
@@ -38,7 +40,8 @@ const wrapAttrs = lightbox ? ({ type: 'button', 'aria-haspopup': 'dialog', 'data
   .crop-image__plate--themed { background: none; }
   .crop-image__plate--themed :global(img) { mix-blend-mode: normal !important; }
   .crop-image__plate :global(img) { inline-size: 100%; block-size: auto; object-fit: contain; mix-blend-mode: multiply; }
-  .crop-image__plate--fixed { aspect-ratio: var(--plate-ratio); overflow: clip; }
+  .crop-image__plate--fixed { aspect-ratio: var(--plate-ratio-m, var(--plate-ratio)); overflow: clip; }
+  @media (min-width: 1024px) { .crop-image__plate--fixed { aspect-ratio: var(--plate-ratio); } }
   .crop-image__plate--fixed :global(img) { block-size: 100%; object-fit: var(--plate-fit); }
   /* Mobile crop: its own shape below desktop width; the desktop image (and its fixed frame) from 1024px. */
   .crop-image__plate--split { aspect-ratio: auto; }

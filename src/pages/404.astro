@@ -6,13 +6,14 @@
 // sphere fades, leaving the eyes in the dark. Only this page goes dark: the visitor's saved theme is never
 // changed, and every other page keeps it. A visitor already in Dark just sees the sphere fade. With Pause
 // animations (or reduced motion) nothing changes: the page stays in the visitor's mode with the sphere.
+// No site notice here, as in the Figma frames.
 import Site from '../layouts/Site.astro';
 import Face from '../components/Face.astro';
 import Eyebrow from '../components/Eyebrow.astro';
 import Button from '../components/Button.astro';
 import { areas } from '../data/site';
 ---
-<Site title="Page not found | Don S. Elliott" description="The page you're looking for doesn't exist." noindex>
+<Site title="Page not found | Don S. Elliott" description="The page you're looking for doesn't exist." noindex notice={false}>
   <div class="not-found" data-lights>
     <div class="not-found__text">
       <p class="not-found__code" aria-hidden="true">404</p>
@@ -79,6 +80,7 @@ import { areas } from '../data/site';
     .not-found__face { order: 2; inline-size: min(572px, 100%); }
     .not-found__code { font-size: 220px; text-shadow: -5px 5px 0 var(--color-decorative-coral), 7px 7px 0 var(--color-decorative-aqua); }
     .not-found__ways { gap: 12px; max-inline-size: 600px; }
+    .not-found__body { max-inline-size: 520px; }
   }
 
   /* Lights out: the sphere fades, the eyes stay. */

@@ -9,11 +9,11 @@ import OtherAreas from './OtherAreas.astro';
 import HoverImage from './HoverImage.astro';
 import Photo from './Photo.astro';
 import Lightbox from './Lightbox.astro';
-import { roleFor, type Group } from '../data/groups';
+import { roleFor, areaFor, type Group } from '../data/groups';
 interface Props { group: Group; description: string }
 const { group, description } = Astro.props;
 const sizes = '(min-width: 1024px) 461px, 280px';
-const roles = group.otherAreas.map((slug) => ({ label: roleFor[slug], href: `/${slug}/` }));
+const roles = group.otherAreas.map((slug) => ({ label: roleFor[slug], area: areaFor[slug], href: `/${slug}/` }));
 ---
 <Site title={`${group.title} | Don S. Elliott`} description={description}>
   <div class="group-page">
@@ -34,11 +34,11 @@ const roles = group.otherAreas.map((slug) => ({ label: roleFor[slug], href: `/${
             {card.images.map((im, i) => (
               <li>
                 {card.kind === 'lightbox' ? (
-                  <button type="button" class:list={['group-page__open', im.fit === 'cover' && 'is-cover']} aria-haspopup="dialog" data-lightbox-open={lb} data-index={i}>
+                  <button type="button" class:list={['group-page__open', im.fit === 'cover' && 'is-cover', im.multiply && 'is-multiply']} aria-haspopup="dialog" data-lightbox-open={lb} data-index={i}>
                     <Photo src={im.src} alt={im.alt} sizes={sizes} />
                   </button>
                 ) : (
-                  <HoverImage src={im.src} hoverSrc={im.hover} alt={im.alt} href={card.href} sizes={sizes} class={im.fit === 'cover' ? 'is-cover' : undefined} />
+                  <HoverImage src={im.src} hoverSrc={im.hover} alt={im.alt} href={card.href} sizes={sizes} class={[im.fit === 'cover' && 'is-cover', im.multiply && 'is-multiply'].filter(Boolean).join(' ') || undefined} />
                 )}
               </li>
             ))}
@@ -61,7 +61,8 @@ const roles = group.otherAreas.map((slug) => ({ label: roleFor[slug], href: `/${
   .group-page__title { margin: 0; }
   .group-page__contents { padding-block-start: 12px; }
   .group-page__cards { display: grid; gap: 64px; padding: 24px var(--layout-page-margin) 64px; }
-  .group-page__other { padding: 0 var(--layout-page-margin); }
+  .group-page__other { padding: 0 var(--layout-page-margin) 48px; }
+  @media (min-width: 1024px) { .group-page__other { padding-block-end: 0; } }
   .group-page__open { padding: 0; border: 0; cursor: zoom-in; }
 
   @media (min-width: 1024px) {

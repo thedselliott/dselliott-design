@@ -1,9 +1,11 @@
 ---
-// "Other areas of expertise": a scrolling ticker of role links (library: Role Ticker Item).
+// "Other areas of expertise". Desktop: a scrolling ticker of role links (library: Role Ticker Item).
+// Mobile (Figma): a stacked list of area links with arrows (library: Expertise Link). Only one shows at a time.
 // Screen readers and keyboards get each role once; the repeated copies that make the loop are hidden.
 // The ticker stops with Pause animations, and while hovered or focused.
 import Rule from './Rule.astro';
-interface Role { label: string; href: string }
+import ExpertiseLink from './ExpertiseLink.astro';
+interface Role { label: string; href: string; area?: string }
 interface Props { roles: Role[] }
 const { roles } = Astro.props;
 const copies = 4;
@@ -11,6 +13,9 @@ const copies = 4;
 <nav class="other-areas" aria-labelledby="other-areas-title">
   <Rule emphasis="subtle" />
   <h2 id="other-areas-title" class="other-areas__title t-label-handwritten">Other areas of expertise</h2>
+  <ul class="other-areas__links">
+    {roles.map((r) => <li><ExpertiseLink href={r.href} label={r.area ?? r.label} /></li>)}
+  </ul>
   <div class="ticker">
     <ul class="ticker__track">
       {Array.from({ length: copies }).map((_, c) => roles.map((r) => (
@@ -26,6 +31,9 @@ const copies = 4;
 <style>
   .other-areas { display: grid; gap: 20px; }
   .other-areas__title { margin: 0; color: var(--color-text-accent-strong); }
+  .other-areas__links { display: grid; gap: 16px; justify-items: start; margin: 0; padding: 0; list-style: none; }
+  .ticker { display: none; }
+  @media (min-width: 1024px) { .other-areas__links { display: none; } .ticker { display: block; } }
   .ticker {
     overflow: hidden;
     -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--layout-edge-fade), #000 calc(100% - var(--layout-edge-fade)), transparent);
