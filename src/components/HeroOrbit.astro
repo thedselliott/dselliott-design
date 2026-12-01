@@ -36,9 +36,9 @@ const labels = starts.map((deg, i) => ({
 ---
 <div class="hero-orbit" data-hero-orbit>
   <nav class="hero-orbit__orbit" aria-label={label}>
-    <svg viewBox="-40 -40 742 742" focusable="false">
+    <svg class="hero-orbit__spin" viewBox="-40 -40 742 742" focusable="false">
       <defs><path id={uid} d={circle} fill="none" /></defs>
-      <g class="hero-orbit__spin">
+      <g>
         {labels.map((l) => (
           <a class="hero-orbit__role" href={l.href} aria-label={l.copy ? undefined : l.label} aria-hidden={l.copy ? 'true' : undefined} tabindex={l.copy ? -1 : undefined}>
             <path class="hero-orbit__hit" d={l.hit} />
@@ -60,7 +60,7 @@ const labels = starts.map((deg, i) => ({
   const R = 331, D2R = Math.PI / 180;
   document.querySelectorAll<HTMLElement>('[data-hero-orbit]').forEach((hero) => {
     const hand = document.querySelector<SVGElement>('.home-hero__hand');
-    const spin = hero.querySelector<SVGGElement>('.hero-orbit__spin');
+    const spin = hero.querySelector<SVGSVGElement>('.hero-orbit__spin');
     const svg = hero.querySelector<SVGSVGElement>('.hero-orbit__orbit svg');
     if (!hand || !spin || !svg) return;
     const labels = [...hero.querySelectorAll<SVGTSpanElement>('.hero-orbit__label')].map((el) => ({
@@ -76,10 +76,11 @@ const labels = starts.map((deg, i) => ({
       const visible = getComputedStyle(hand).display !== 'none';
       let lit: Element | null = null;
       if (!paused && onScreen && visible) {
-        const ctm = svg.getScreenCTM();
+        // The SVG itself turns, so measure the (unrotated) nav box around it: the ring's center is the box's center.
+        const box = svg.parentElement!.getBoundingClientRect();
         const hb = hand.getBoundingClientRect();
-        if (ctm) {
-          const scale = ctm.a, cx = ctm.e + 331 * ctm.a, cy = ctm.f + 331 * ctm.d;
+        if (box.width) {
+          const scale = box.width / 742, cx = box.left + box.width / 2, cy = box.top + box.height / 2;
           const tipY = hb.top + hb.height * 0.3, dy = tipY - cy, r = R * scale;
           if (Math.abs(dy) < r) {
             const x = cx - Math.sqrt(r * r - dy * dy);
@@ -111,7 +112,9 @@ const labels = starts.map((deg, i) => ({
   /* Orbit: 662px ring in a 698px hero; the SVG leaves room for the letters outside the ring. */
   .hero-orbit__orbit { inset-inline-start: -3.152%; inset-block-start: -1.719%; inline-size: 106.304%; }
   .hero-orbit__orbit svg { display: block; inline-size: 100%; block-size: auto; overflow: visible; }
-  .hero-orbit__spin { transform-origin: 331px 331px; animation: hero-orbit-spin 40s linear infinite; }
+  /* The whole SVG turns (its center is the ring's center), so the browser can spin it on the GPU without
+     re-laying out the page every frame. */
+  .hero-orbit__spin { transform-origin: 50% 50%; will-change: transform; animation: hero-orbit-spin 40s linear infinite; }
   @keyframes hero-orbit-spin { to { transform: rotate(-360deg); } }
   .hero-orbit__text { font-family: var(--font-funnel-display); font-weight: 600; font-size: 27.6px; letter-spacing: -0.048em; white-space: pre; }
   .hero-orbit__label { fill: var(--color-decorative-ink); transition: fill 150ms ease-out; }

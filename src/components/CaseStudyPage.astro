@@ -43,7 +43,7 @@ const imageLightboxes = s.chapters.flatMap((c) => c.blocks).filter((b): b is Ext
       <div class="cs-opening__media">
         {'slides' in s.hero
           ? <CropSlideshow images={s.hero.slides} label={`${s.title}: images`} windowWidth={s.hero.windowWidth} sizes="(min-width: 1024px) 548px, calc(100vw - 100px)" />
-          : <div class="cs-opening__image" style={s.hero.ratio ? `--hero-ratio: ${s.hero.ratio}` : undefined}><Photo src={s.hero.image.src} alt={s.hero.image.alt} sizes="(min-width: 1024px) 580px, calc(100vw - 68px)" loading="eager" /></div>}
+          : <div class="cs-opening__image" style={s.hero.ratio ? `--hero-ratio: ${s.hero.ratio}` : undefined}><Photo src={s.hero.image.src} alt={s.hero.image.alt} sizes="(min-width: 1024px) 580px, calc(100vw - 68px)" loading="eager" fetchpriority="high" /></div>}
       </div>
     </header>
 
