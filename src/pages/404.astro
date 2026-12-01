@@ -1,15 +1,90 @@
 ---
-// Plain placeholder 404 for launch; Don plans to design a fun one later.
+// 404 (Design Experiments: "404 · Page not found", 1 Lights on / 2 Lights out, Desktop and Mobile).
+// The Hero Eyes face (tracking the pointer and blinking, as on Home) beside a misregistered "404".
+//
+// Lights out: 2s after the page loads, the lights go out over 0.7s. The page takes on the Dark colors and the
+// sphere fades, leaving the eyes in the dark. Only this page goes dark: the visitor's saved theme is never
+// changed, and every other page keeps it. A visitor already in Dark just sees the sphere fade. With Pause
+// animations (or reduced motion) nothing changes: the page stays in the visitor's mode with the sphere.
 import Site from '../layouts/Site.astro';
+import Face from '../components/Face.astro';
+import Eyebrow from '../components/Eyebrow.astro';
+import Button from '../components/Button.astro';
+import { areas } from '../data/site';
 ---
-
 <Site title="Page not found | Don S. Elliott" description="The page you're looking for doesn't exist." noindex>
-  <div class="placeholder">
-    <h1>Page not found</h1>
-    <p><a href="/">Go to the home page</a></p>
+  <div class="not-found" data-lights>
+    <div class="not-found__text">
+      <p class="not-found__code" aria-hidden="true">404</p>
+      <Eyebrow text="Page not found" />
+      <h1 class="not-found__title t-display-lg">Nothing to see here...</h1>
+      <p class="not-found__body t-body-lg">This page isn’t here. It may have moved, or the link may have a typo. Try one of these instead.</p>
+      <ul class="not-found__ways" aria-label="Ways out">
+        <li><Button href="/" label="Go to the home page" /></li>
+        {areas.map((a) => <li><Button href={a.href} label={a.label} variant="secondary" /></li>)}
+      </ul>
+    </div>
+    <div class="not-found__face"><Face /></div>
   </div>
 </Site>
 
+<script>
+  const root = document.documentElement;
+  const scene = document.querySelector<HTMLElement>('[data-lights]');
+  const isDark = () => root.dataset.theme === 'dark' || (root.dataset.theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+  if (scene && root.dataset.motion !== 'paused') {
+    window.setTimeout(() => {
+      if (root.dataset.motion === 'paused') return;
+      const goDark = () => {
+        scene.classList.add('is-lights-out');
+        // Borrow the Dark colors for this page only. Display settings still shows (and saves) the visitor's own choice.
+        if (!isDark()) { root.dataset.themeChoice = root.dataset.theme; root.dataset.theme = 'dark'; }
+      };
+      const doc = document as Document & { startViewTransition?: (cb: () => void) => { finished: Promise<void> } };
+      if (!isDark() && doc.startViewTransition) {
+        root.classList.add('lights-out-transition');
+        doc.startViewTransition(goDark).finished.finally(() => root.classList.remove('lights-out-transition'));
+      } else goDark(); // already dark: the sphere fades on its own (CSS transition)
+    }, 2000);
+  }
+</script>
+
 <style>
-  .placeholder { padding: 40px var(--layout-page-margin); }
+  /* Mobile stacks from the top, just under the logo (and the notice, while it's shown), as in the Figma frame;
+     desktop centers the two columns in the window. */
+  .not-found { display: grid; gap: 24px; align-content: start; padding: 16px var(--layout-page-margin) 140px; }
+  .not-found__text { display: grid; justify-items: start; gap: 12px; order: 2; }
+  .not-found__face { position: relative; order: 1; inline-size: 240px; aspect-ratio: 1; justify-self: center; }
+  /* Misregistered numerals, like the name lettering: coral and aqua plates offset behind the ink. */
+  .not-found__code {
+    margin: 0 0 4px; font-family: var(--font-funnel-display); font-weight: 800; font-size: 128px; line-height: 1; letter-spacing: -0.02em;
+    color: var(--color-decorative-ink);
+    text-shadow: -4px 4px 0 var(--color-decorative-coral), 5px 5px 0 var(--color-decorative-aqua);
+  }
+  .not-found__title { margin: 0; color: var(--color-text-primary); }
+  .not-found__body { margin: 0; max-inline-size: 32em; color: var(--color-text-secondary); }
+  .not-found__ways { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0 0; padding: 0; list-style: none; }
+  /* Mobile Figma sets the heading in Heading/H2. */
+  @media (max-width: 1023px) {
+    .not-found__title { font-family: var(--text-heading-h2-family); font-size: var(--text-heading-h2-size); font-weight: var(--text-heading-h2-weight); }
+    .not-found__body { font-size: var(--text-body-md-size); line-height: var(--text-body-md-line-height); }
+  }
+  @media (min-width: 1024px) {
+    .not-found { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; align-content: center; align-items: center; padding: 120px 120px 140px; min-block-size: 100svh; box-sizing: border-box; }
+    .not-found__text { order: 1; gap: 16px; }
+    .not-found__face { order: 2; inline-size: min(572px, 100%); }
+    .not-found__code { font-size: 220px; text-shadow: -5px 5px 0 var(--color-decorative-coral), 7px 7px 0 var(--color-decorative-aqua); }
+    .not-found__ways { gap: 12px; max-inline-size: 600px; }
+  }
+
+  /* Lights out: the sphere fades, the eyes stay. */
+  .not-found :global(.face__sphere) { transition: opacity 700ms ease-in-out; }
+  .is-lights-out :global(.face__sphere) { opacity: 0; }
+  :global(:root[data-motion='paused']) .not-found :global(.face__sphere) { transition: none; }
+  :global(:root.lights-out-transition)::view-transition-old(root),
+  :global(:root.lights-out-transition)::view-transition-new(root) { animation-duration: 700ms; animation-timing-function: ease-in-out; }
+  :global(:root.lights-out-transition)::view-transition-old(root) { animation-name: lights-out-old; }
+  :global(:root.lights-out-transition)::view-transition-new(root) { animation-name: lights-out-new; }
+  @keyframes lights-out-old { to { opacity: 0; } }
+  @keyframes lights-out-new { from { opacity: 0; } }
 </style>
